@@ -854,18 +854,9 @@ val LayoutAndSpacingMenu = UserSettingsMenu(
                 steps = 7
             )
         },
-        userSettingToggleSharedPrefs(
-            title = R.string.layout_spacing_hide_comma,
-            subtitle = R.string.layout_spacing_hide_comma_subtitle,
-            key = Settings.PREF_HIDE_BOTTOM_COMMA_KEY,
-            default = { false },
-        ),
-        userSettingToggleSharedPrefs(
-            title = R.string.layout_spacing_hide_period,
-            subtitle = R.string.layout_spacing_hide_period_subtitle,
-            key = Settings.PREF_HIDE_BOTTOM_PERIOD_KEY,
-            default = { false },
-        ),
+        userSettingDecorationOnly {
+            BottomRowEditorSection()
+        },
         userSettingDecorationOnly {
             AndroidTextInput(allowPredictions = false, autoshow = false)
         }

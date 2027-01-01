@@ -737,4 +737,34 @@ Default is %1$s</string>
 
     <!-- Custom fork: 2D cursor touchpad -->
     <string name="action_cursor_touchpad_title">Cursor Touchpad</string>
+
+    <!-- Custom fork: Customizable bottom row editor -->
+    <string name="bottom_row_editor_title">Bottom Row Builder</string>
+    <string name="bottom_row_custom_enable">Enable custom bottom row</string>
+    <string name="bottom_row_custom_enable_subtitle">Add up to 6 keys freely on the left and right of the spacebar (mandatory keys shrink automatically)</string>
+    <string name="bottom_row_preview_title">Live Preview</string>
+    <string name="bottom_row_count_format">Custom keys: %1$d / %2$d</string>
+    <string name="bottom_row_space_preview">Space · %1$d%%</string>
+    <string name="bottom_row_narrow_space_warning">Spacebar is getting narrow; lower Spacebar boost or remove a key if needed.</string>
+    <string name="bottom_row_left_header">Left of spacebar (%1$d)</string>
+    <string name="bottom_row_right_header">Right of spacebar (%1$d)</string>
+    <string name="bottom_row_available_header">Available keys to add</string>
+    <string name="bottom_row_side_empty">No keys on this side</string>
+    <string name="bottom_row_max_reached">Maximum of %1$d custom keys reached. Remove a key to add another.</string>
+    <string name="bottom_row_add_left">+ Left</string>
+    <string name="bottom_row_add_right">+ Right</string>
+    <string name="bottom_row_to_left">← L</string>
+    <string name="bottom_row_to_right">R →</string>
+    <string name="bottom_row_move_earlier">Move left</string>
+    <string name="bottom_row_move_later">Move right</string>
+    <string name="bottom_row_remove">Remove</string>
+    <string name="bottom_row_reset">Reset bottom row to default</string>
+    <string name="bottom_row_item_language">Language switch</string>
+    <string name="bottom_row_item_emoji">Emoji</string>
+    <string name="bottom_row_item_comma">Smart comma (, / @)</string>
+    <string name="bottom_row_item_period">Period (.)</string>
+    <string name="bottom_row_item_clipboard">Clipboard</string>
+    <string name="bottom_row_item_voice">Voice input</string>
+    <string name="bottom_row_item_undo">Undo</string>
+    <string name="bottom_row_item_settings">Settings</string>
 </resources>

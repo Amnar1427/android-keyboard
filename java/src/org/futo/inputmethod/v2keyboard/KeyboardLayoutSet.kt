@@ -93,7 +93,10 @@ data class KeyboardLayoutSetV2Params(
     val verticalGap: Float = gap * 2.0f,
     val spacebarWidthBoost: Int = 0,
     val hideBottomCommaKey: Boolean = false,
-    val hideBottomPeriodKey: Boolean = false
+    val hideBottomPeriodKey: Boolean = false,
+    val customBottomRowEnabled: Boolean = false,
+    val bottomRowLeftKeys: String = DEFAULT_BOTTOM_ROW_LEFT_KEYS,
+    val bottomRowRightKeys: String = DEFAULT_BOTTOM_ROW_RIGHT_KEYS
 )
 
 class KeyboardLayoutSetV2 internal constructor(
@@ -315,7 +318,10 @@ Layout: $layoutName
             params.hideBottomCommaKey,
             params.hideBottomPeriodKey,
             params.gap,
-            params.verticalGap
+            params.verticalGap,
+            params.customBottomRowEnabled,
+            params.bottomRowLeftKeys,
+            params.bottomRowRightKeys
         )
 
         val layout = getKeyboardLayoutForElement(element)

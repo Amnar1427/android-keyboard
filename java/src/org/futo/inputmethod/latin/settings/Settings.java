@@ -117,6 +117,9 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_SPACEBAR_WIDTH_BOOST = "pref_spacebar_width_boost";
     public static final String PREF_HIDE_BOTTOM_COMMA_KEY = "pref_hide_bottom_comma_key";
     public static final String PREF_HIDE_BOTTOM_PERIOD_KEY = "pref_hide_bottom_period_key";
+    public static final String PREF_BOTTOM_ROW_CUSTOM_ENABLED = "pref_bottom_row_custom_enabled";
+    public static final String PREF_BOTTOM_ROW_LEFT_KEYS = "pref_bottom_row_left_keys";
+    public static final String PREF_BOTTOM_ROW_RIGHT_KEYS = "pref_bottom_row_right_keys";
     public static final String PREF_USE_DICT_KEY_BOOSTING = "pref_use_dict_key_boosting";
 
     private static final String PREF_LAST_USED_PERSONALIZATION_TOKEN =

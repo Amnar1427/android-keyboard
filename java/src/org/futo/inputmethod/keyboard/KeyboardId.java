@@ -80,14 +80,21 @@ public final class KeyboardId {
     public final boolean mHideBottomPeriodKey;
     public final float mHorizontalGapDp;
     public final float mVerticalGapDp;
+    public final boolean mCustomBottomRowEnabled;
+    public final String mBottomRowLeftKeys;
+    public final String mBottomRowRightKeys;
 
     private final int mHashCode;
 
     public KeyboardId(String mKeyboardLayoutSetName, Locale mLocale, int mWidth, int mHeight, int mMode, int mElementId, EditorInfo mEditorInfo, boolean mClobberSettingsKey, boolean mBottomEmojiKeyEnabled, int mBottomActionKeyId, String mCustomActionLabel, boolean mHasShortcutKey, boolean mIsSplitLayout, boolean mNumberRow, int mNumberRowMode, boolean mUseLocalNumbers, boolean mArrowRow, boolean mAlternativePeriodKey, LongPressKeySettings mLongPressKeySettings, KeyboardLayoutElement mElement) {
-        this(mKeyboardLayoutSetName, mLocale, mWidth, mHeight, mMode, mElementId, mEditorInfo, mClobberSettingsKey, mBottomEmojiKeyEnabled, mBottomActionKeyId, mCustomActionLabel, mHasShortcutKey, mIsSplitLayout, mNumberRow, mNumberRowMode, mUseLocalNumbers, mArrowRow, mAlternativePeriodKey, mLongPressKeySettings, mElement, 0, false, false, -1f, -1f);
+        this(mKeyboardLayoutSetName, mLocale, mWidth, mHeight, mMode, mElementId, mEditorInfo, mClobberSettingsKey, mBottomEmojiKeyEnabled, mBottomActionKeyId, mCustomActionLabel, mHasShortcutKey, mIsSplitLayout, mNumberRow, mNumberRowMode, mUseLocalNumbers, mArrowRow, mAlternativePeriodKey, mLongPressKeySettings, mElement, 0, false, false, -1f, -1f, false, "", "");
     }
 
     public KeyboardId(String mKeyboardLayoutSetName, Locale mLocale, int mWidth, int mHeight, int mMode, int mElementId, EditorInfo mEditorInfo, boolean mClobberSettingsKey, boolean mBottomEmojiKeyEnabled, int mBottomActionKeyId, String mCustomActionLabel, boolean mHasShortcutKey, boolean mIsSplitLayout, boolean mNumberRow, int mNumberRowMode, boolean mUseLocalNumbers, boolean mArrowRow, boolean mAlternativePeriodKey, LongPressKeySettings mLongPressKeySettings, KeyboardLayoutElement mElement, int mSpacebarWidthBoost, boolean mHideBottomCommaKey, boolean mHideBottomPeriodKey, float mHorizontalGapDp, float mVerticalGapDp) {
+        this(mKeyboardLayoutSetName, mLocale, mWidth, mHeight, mMode, mElementId, mEditorInfo, mClobberSettingsKey, mBottomEmojiKeyEnabled, mBottomActionKeyId, mCustomActionLabel, mHasShortcutKey, mIsSplitLayout, mNumberRow, mNumberRowMode, mUseLocalNumbers, mArrowRow, mAlternativePeriodKey, mLongPressKeySettings, mElement, mSpacebarWidthBoost, mHideBottomCommaKey, mHideBottomPeriodKey, mHorizontalGapDp, mVerticalGapDp, false, "", "");
+    }
+
+    public KeyboardId(String mKeyboardLayoutSetName, Locale mLocale, int mWidth, int mHeight, int mMode, int mElementId, EditorInfo mEditorInfo, boolean mClobberSettingsKey, boolean mBottomEmojiKeyEnabled, int mBottomActionKeyId, String mCustomActionLabel, boolean mHasShortcutKey, boolean mIsSplitLayout, boolean mNumberRow, int mNumberRowMode, boolean mUseLocalNumbers, boolean mArrowRow, boolean mAlternativePeriodKey, LongPressKeySettings mLongPressKeySettings, KeyboardLayoutElement mElement, int mSpacebarWidthBoost, boolean mHideBottomCommaKey, boolean mHideBottomPeriodKey, float mHorizontalGapDp, float mVerticalGapDp, boolean mCustomBottomRowEnabled, String mBottomRowLeftKeys, String mBottomRowRightKeys) {
         this.mKeyboardLayoutSetName = mKeyboardLayoutSetName;
         this.mLocale = mLocale;
         this.mWidth = mWidth;
@@ -113,6 +120,9 @@ public final class KeyboardId {
         this.mHideBottomPeriodKey = mHideBottomPeriodKey;
         this.mHorizontalGapDp = mHorizontalGapDp;
         this.mVerticalGapDp = mVerticalGapDp;
+        this.mCustomBottomRowEnabled = mCustomBottomRowEnabled;
+        this.mBottomRowLeftKeys = mBottomRowLeftKeys != null ? mBottomRowLeftKeys : "";
+        this.mBottomRowRightKeys = mBottomRowRightKeys != null ? mBottomRowRightKeys : "";
 
         mHashCode = computeHashCode(this);
     }
@@ -146,7 +156,10 @@ public final class KeyboardId {
                 id.mHideBottomCommaKey,
                 id.mHideBottomPeriodKey,
                 Float.floatToIntBits(id.mHorizontalGapDp),
-                Float.floatToIntBits(id.mVerticalGapDp)
+                Float.floatToIntBits(id.mVerticalGapDp),
+                id.mCustomBottomRowEnabled,
+                id.mBottomRowLeftKeys,
+                id.mBottomRowRightKeys
         });
     }
 
@@ -181,7 +194,10 @@ public final class KeyboardId {
                 && other.mHideBottomCommaKey == mHideBottomCommaKey
                 && other.mHideBottomPeriodKey == mHideBottomPeriodKey
                 && Float.compare(other.mHorizontalGapDp, mHorizontalGapDp) == 0
-                && Float.compare(other.mVerticalGapDp, mVerticalGapDp) == 0;
+                && Float.compare(other.mVerticalGapDp, mVerticalGapDp) == 0
+                && other.mCustomBottomRowEnabled == mCustomBottomRowEnabled
+                && TextUtils.equals(other.mBottomRowLeftKeys, mBottomRowLeftKeys)
+                && TextUtils.equals(other.mBottomRowRightKeys, mBottomRowRightKeys);
     }
 
     private static boolean isAlphabetKeyboard(final int elementId) {

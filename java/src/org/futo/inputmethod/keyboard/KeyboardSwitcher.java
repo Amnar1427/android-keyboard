@@ -176,7 +176,10 @@ public final class KeyboardSwitcher implements SwitchActions {
                 verticalGap,
                 settingsValues.mSpacebarWidthBoost,
                 settingsValues.mHideBottomCommaKey,
-                settingsValues.mHideBottomPeriodKey
+                settingsValues.mHideBottomPeriodKey,
+                settingsValues.mCustomBottomRowEnabled,
+                settingsValues.mBottomRowLeftKeys,
+                settingsValues.mBottomRowRightKeys
         );
 
         try {

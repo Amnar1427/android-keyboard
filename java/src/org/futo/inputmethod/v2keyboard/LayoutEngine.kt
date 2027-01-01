@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.compose.ui.unit.Dp
 import org.futo.inputmethod.keyboard.KeyConsts
 import org.futo.inputmethod.keyboard.internal.KeyboardLayoutElement
+import org.futo.inputmethod.keyboard.internal.KeyboardLayoutKind
 import org.futo.inputmethod.keyboard.internal.KeyboardParams
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.common.Constants
@@ -133,7 +134,18 @@ data class LayoutEngine(
                     (it.numRowMode.displayWhenExplicitlyInactive && !params.mId.mNumberRow)
         }
 
-        val finalRows = filteredRows +
+        val customizedRows = if (params.mId.mCustomBottomRowEnabled && layoutParams.element.kind == KeyboardLayoutKind.Alphabet0) {
+            val customBottom = buildCustomBottomRow(
+                leftCsv = params.mId.mBottomRowLeftKeys,
+                rightCsv = params.mId.mBottomRowRightKeys,
+                includeOptionalZwnj = true
+            )
+            filteredRows.map { if (it.isBottomRow) customBottom else it }
+        } else {
+            filteredRows
+        }
+
+        val finalRows = customizedRows +
                 if(params.mId.mArrowRow) { listOf(ArrowRow) } else { emptyList() }
 
         finalRows
@@ -441,11 +453,39 @@ data class LayoutEngine(
             }
         }
 
+        val bottomRowFractionsByIndex = rows.indices.associateWith { i ->
+            if (rows[i].isBottomRow) {
+                val sideKeyCount = computedRowWithoutWidths[i].count { it.data.width == KeyWidth.Regular }
+                computeBottomRowWidthFractions(
+                    sideKeyCount = sideKeyCount,
+                    spacebarBoostPercent = params.mId.mSpacebarWidthBoost,
+                    baseFunctionalFraction = keyboard.minimumBottomRowFunctionalKeyWidth,
+                    baseSideKeyFraction = 0.10f
+                )
+            } else {
+                null
+            }
+        }
+
+        val effectiveRegularKeyWidths = rows.indices.map { i ->
+            val bf = bottomRowFractionsByIndex[i]
+            if (bf != null && (params.mId.mCustomBottomRowEnabled || params.mId.mSpacebarWidthBoost > 0 || bf.sideKeyFraction < 0.099f)) {
+                bf.sideKeyFraction * rowLayoutWidths[i]
+            } else {
+                rowRegularKeyWidths[i]
+            }
+        }
+
         val rowWidths = computedRowWithoutWidths.mapIndexed { i, it ->
             computeRowWidths(
                 row = it,
-                regularKeyWidth = rowRegularKeyWidths[i],
-                layoutWidth = rowLayoutWidths[i]
+                regularKeyWidth = effectiveRegularKeyWidths[i],
+                layoutWidth = rowLayoutWidths[i],
+                functionalWidth = bottomRowFractionsByIndex[i]?.let { bf ->
+                    if (params.mId.mCustomBottomRowEnabled || params.mId.mSpacebarWidthBoost > 0) {
+                        bf.functionalFraction * rowLayoutWidths[i]
+                    } else null
+                }
             )
         }.let { preWidths ->
             // Find the smallest functional key width
@@ -456,14 +496,15 @@ data class LayoutEngine(
             ).coerceIn(minFunctionalKeyWidth, maxFunctionalKeyWidth)
 
             computedRowWithoutWidths.mapIndexed { i, it ->
+                val bf = bottomRowFractionsByIndex[i]
                 computeRowWidths(
                     row = it,
-                    regularKeyWidth = rowRegularKeyWidths[i],
+                    regularKeyWidth = effectiveRegularKeyWidths[i],
                     layoutWidth = rowLayoutWidths[i],
-                    functionalWidth = if (rows[i].isBottomRow && params.mId.mSpacebarWidthBoost > 0) {
-                        minimumBottomFunctionalKeyWidth
-                    } else if (rows[i].isBottomRow && keyboard.bottomRowWidthMode.separateFunctional) {
-                        maxOf(minimumBottomFunctionalKeyWidth, functionalWidth)
+                    functionalWidth = if (bf != null && (params.mId.mCustomBottomRowEnabled || params.mId.mSpacebarWidthBoost > 0)) {
+                        bf.functionalFraction * rowLayoutWidths[i]
+                    } else if (bf != null && keyboard.bottomRowWidthMode.separateFunctional) {
+                        maxOf(bf.functionalFraction * rowLayoutWidths[i], functionalWidth)
                     } else {
                         functionalWidth
                     }

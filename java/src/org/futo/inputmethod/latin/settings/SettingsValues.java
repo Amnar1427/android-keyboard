@@ -37,6 +37,7 @@ import org.futo.inputmethod.latin.utils.AsyncResultHolder;
 import org.futo.inputmethod.latin.utils.ResourceUtils;
 import org.futo.inputmethod.latin.utils.ScriptUtils2;
 import org.futo.inputmethod.latin.utils.TargetPackageInfoGetterTask;
+import org.futo.inputmethod.v2keyboard.BottomRowCustomizationKt;
 
 import java.util.Arrays;
 import java.util.List;
@@ -107,6 +108,9 @@ public class SettingsValues {
     public final int mSpacebarWidthBoost;
     public final boolean mHideBottomCommaKey;
     public final boolean mHideBottomPeriodKey;
+    public final boolean mCustomBottomRowEnabled;
+    public final String mBottomRowLeftKeys;
+    public final String mBottomRowRightKeys;
     public final boolean mUseDictionaryKeyBoosting;
     public final int mScreenMetrics;
 
@@ -194,6 +198,9 @@ public class SettingsValues {
         mSpacebarWidthBoost = prefs.getInt(Settings.PREF_SPACEBAR_WIDTH_BOOST, 0);
         mHideBottomCommaKey = prefs.getBoolean(Settings.PREF_HIDE_BOTTOM_COMMA_KEY, false);
         mHideBottomPeriodKey = prefs.getBoolean(Settings.PREF_HIDE_BOTTOM_PERIOD_KEY, false);
+        mCustomBottomRowEnabled = prefs.getBoolean(Settings.PREF_BOTTOM_ROW_CUSTOM_ENABLED, false);
+        mBottomRowLeftKeys = prefs.getString(Settings.PREF_BOTTOM_ROW_LEFT_KEYS, BottomRowCustomizationKt.DEFAULT_BOTTOM_ROW_LEFT_KEYS);
+        mBottomRowRightKeys = prefs.getString(Settings.PREF_BOTTOM_ROW_RIGHT_KEYS, BottomRowCustomizationKt.DEFAULT_BOTTOM_ROW_RIGHT_KEYS);
         mUseDictionaryKeyBoosting = prefs.getBoolean(Settings.PREF_USE_DICT_KEY_BOOSTING, true);
         mUseContactsDict = prefs.getBoolean(Settings.PREF_KEY_USE_CONTACTS_DICT, true);
         mUsePersonalizedDicts = prefs.getBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, true);

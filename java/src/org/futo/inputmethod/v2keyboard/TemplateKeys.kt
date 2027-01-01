@@ -8,6 +8,7 @@ import org.futo.inputmethod.keyboard.internal.KeyboardIconsSet
 import org.futo.inputmethod.keyboard.internal.KeyboardLayoutKind
 import org.futo.inputmethod.keyboard.internal.KeyboardParams
 import org.futo.inputmethod.latin.common.Constants
+import org.futo.inputmethod.latin.uix.actions.ActionRegistry
 import org.futo.inputmethod.latin.uix.actions.AllActionKeys
 import org.futo.inputmethod.latin.utils.InputTypeUtils
 
@@ -279,6 +280,42 @@ data class ActionKey(
     }
 }
 
+data class FixedActionKey(
+    val actionStringId: String,
+    val attributes: KeyAttributes = KeyAttributes(),
+) : AbstractKey {
+    override fun countsToKeyCoordinate(params: KeyboardParams, row: Row, keyboard: Keyboard): Boolean = false
+    override fun computeData(
+        params: KeyboardParams,
+        row: Row,
+        keyboard: Keyboard,
+        coordinate: KeyCoordinate
+    ): ComputedKeyData? {
+        val actionId = ActionRegistry.actionStringIdToIdx(actionStringId)
+        if (actionId < 0) return null
+
+        val effectiveAttributes = attributes.getEffectiveAttributes(row, keyboard)
+
+        return ComputedKeyData(
+            label                 = "",
+            code                  = Constants.CODE_ACTION_0 + actionId,
+            outputText            = null,
+            width                 = effectiveAttributes.width ?: KeyWidth.Regular,
+            icon                  = "action_$actionStringId",
+            style                 = effectiveAttributes.style ?: KeyVisualStyle.Functional,
+            anchored              = true,
+            showPopup             = false,
+            moreKeys              = listOf(),
+            longPressEnabled      = true,
+            repeatable            = false,
+            moreKeyFlags          = 0,
+            countsToKeyCoordinate = false,
+            hint                  = "",
+            labelFlags            = 0
+        )
+    }
+}
+
 @Serializable
 @SerialName("contextual")
 data class ContextualKey(
@@ -294,7 +331,7 @@ data class ContextualKey(
     )
 
     private fun selectKey(params: KeyboardParams, keyboard: Keyboard): Key? {
-        if (params.mId.mHideBottomCommaKey && (params.mId.mMode == KeyboardId.MODE_TEXT || params.mId.mMode == KeyboardId.MODE_IM)) {
+        if (!params.mId.mCustomBottomRowEnabled && params.mId.mHideBottomCommaKey && (params.mId.mMode == KeyboardId.MODE_TEXT || params.mId.mMode == KeyboardId.MODE_IM)) {
             return null
         }
         val key = keys[params.mId.mMode] ?: fallbackKey
@@ -396,7 +433,7 @@ data class PeriodKey(
         params: KeyboardParams,
         row: Row,
         keyboard: Keyboard
-    ): Boolean = if (params.mId.mHideBottomPeriodKey && params.mId.mMode != KeyboardId.MODE_URL && params.mId.mMode != KeyboardId.MODE_EMAIL) {
+    ): Boolean = if (!params.mId.mCustomBottomRowEnabled && params.mId.mHideBottomPeriodKey && params.mId.mMode != KeyboardId.MODE_URL && params.mId.mMode != KeyboardId.MODE_EMAIL) {
         false
     } else {
         default.countsToKeyCoordinate(params, row, keyboard)
@@ -408,7 +445,7 @@ data class PeriodKey(
         keyboard: Keyboard,
         coordinate: KeyCoordinate
     ): ComputedKeyData? {
-        if (params.mId.mHideBottomPeriodKey && params.mId.mMode != KeyboardId.MODE_URL && params.mId.mMode != KeyboardId.MODE_EMAIL) {
+        if (!params.mId.mCustomBottomRowEnabled && params.mId.mHideBottomPeriodKey && params.mId.mMode != KeyboardId.MODE_URL && params.mId.mMode != KeyboardId.MODE_EMAIL) {
             return null
         }
         return when(params.mId.mAlternativePeriodKey) {
