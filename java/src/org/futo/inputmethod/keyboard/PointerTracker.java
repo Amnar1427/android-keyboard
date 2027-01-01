@@ -43,6 +43,7 @@ import org.futo.inputmethod.latin.common.InputPointers;
 import org.futo.inputmethod.latin.define.DebugFlags;
 import org.futo.inputmethod.latin.settings.Settings;
 import org.futo.inputmethod.latin.settings.SettingsValues;
+import org.futo.inputmethod.v2keyboard.RecentEmojiPopupHelper;
 import org.futo.inputmethod.latin.utils.ResourceUtils;
 import org.futo.inputmethod.v2keyboard.Direction;
 
@@ -1253,13 +1254,15 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
 
         if (code >= Constants.CODE_ACTION_0 && code <= Constants.CODE_ACTION_MAX) {
-            cancelKeyTracking();
-            sListener.onCodeInput(
-                    code - Constants.CODE_ACTION_0 + Constants.CODE_ALT_ACTION_0,
-                    Constants.NOT_A_COORDINATE,
-                    Constants.NOT_A_COORDINATE,
-                    false /* isKeyRepeat */);
-            return;
+            if (!RecentEmojiPopupHelper.isGlobeRecentEmojiKey(code)) {
+                cancelKeyTracking();
+                sListener.onCodeInput(
+                        code - Constants.CODE_ACTION_0 + Constants.CODE_ALT_ACTION_0,
+                        Constants.NOT_A_COORDINATE,
+                        Constants.NOT_A_COORDINATE,
+                        false /* isKeyRepeat */);
+                return;
+            }
         }
 
         setReleasedKeyGraphics(key, false /* withAnimation */);

@@ -120,6 +120,8 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_BOTTOM_ROW_CUSTOM_ENABLED = "pref_bottom_row_custom_enabled";
     public static final String PREF_BOTTOM_ROW_LEFT_KEYS = "pref_bottom_row_left_keys";
     public static final String PREF_BOTTOM_ROW_RIGHT_KEYS = "pref_bottom_row_right_keys";
+    public static final String PREF_GLOBE_LONGPRESS_RECENT_EMOJIS = "pref_globe_longpress_recent_emojis";
+    public static final String PREF_GLOBE_LONGPRESS_EMOJI_COUNT = "pref_globe_longpress_emoji_count";
     public static final String PREF_USE_DICT_KEY_BOOSTING = "pref_use_dict_key_boosting";
 
     private static final String PREF_LAST_USED_PERSONALIZATION_TOKEN =

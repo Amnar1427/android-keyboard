@@ -53,6 +53,7 @@ import org.futo.inputmethod.keyboard.internal.SlidingKeyInputDrawingPreview;
 import org.futo.inputmethod.keyboard.internal.TimerHandler;
 import org.futo.inputmethod.latin.AudioAndHapticFeedbackManager;
 import org.futo.inputmethod.latin.Subtypes;
+import org.futo.inputmethod.v2keyboard.RecentEmojiPopupHelper;
 import org.futo.inputmethod.latin.uix.DynamicThemeProvider;
 import org.futo.inputmethod.latin.R;
 import org.futo.inputmethod.latin.SuggestedWords;
@@ -604,11 +605,15 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     @Nullable
     public MoreKeysPanel showMoreKeysKeyboard(@Nonnull final Key key,
             @Nonnull final PointerTracker tracker) {
-        final List<MoreKeySpec> moreKeys = key.getMoreKeys();
+        final boolean isRecentEmojiPopup = RecentEmojiPopupHelper.isGlobeRecentEmojiKey(key.getCode());
+        final Key effectiveKey = isRecentEmojiPopup
+                ? RecentEmojiPopupHelper.buildRecentEmojiParentKey(getContext(), key)
+                : key;
+        final List<MoreKeySpec> moreKeys = effectiveKey.getMoreKeys();
         if (moreKeys.isEmpty()) {
             return null;
         }
-        Keyboard moreKeysKeyboard = mMoreKeysKeyboardCache.get(key);
+        Keyboard moreKeysKeyboard = isRecentEmojiPopup ? null : mMoreKeysKeyboardCache.get(key);
         if (moreKeysKeyboard == null) {
             // {@link KeyPreviewDrawParams#mPreviewVisibleWidth} should have been set at
             // {@link KeyPreviewChoreographer#placeKeyPreview(Key,TextView,KeyboardIconsSet,KeyDrawParams,int,int[]},
@@ -616,31 +621,34 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
             // will cause zero-division error at
             // {@link MoreKeysKeyboardParams#setParameters(int,int,int,int,int,int,boolean,int)}.
             final boolean isSingleMoreKeyWithPreview = false && mKeyPreviewDrawParams.isPopupEnabled()
-                    && !key.getNoKeyPreview() && moreKeys.size() == 1
+                    && !effectiveKey.getNoKeyPreview() && moreKeys.size() == 1
                     && mKeyPreviewDrawParams.getVisibleWidth() > 0;
             final MoreKeysKeyboard.Builder builder = new MoreKeysKeyboard.Builder(
-                    getContext(), key, getKeyboard(), isSingleMoreKeyWithPreview,
+                    getContext(), effectiveKey, getKeyboard(), isSingleMoreKeyWithPreview,
                     mKeyPreviewDrawParams.getVisibleWidth(),
-                    mKeyPreviewDrawParams.getVisibleHeight(), newLabelPaint(key));
+                    mKeyPreviewDrawParams.getVisibleHeight(), newLabelPaint(effectiveKey));
             moreKeysKeyboard = builder.build();
-            mMoreKeysKeyboardCache.put(key, moreKeysKeyboard);
+            if (!isRecentEmojiPopup) {
+                mMoreKeysKeyboardCache.put(key, moreKeysKeyboard);
+            }
         }
 
         final View container = mMoreKeysKeyboardContainer;
         final MoreKeysKeyboardView moreKeysKeyboardView =
                 (MoreKeysKeyboardView)container.findViewById(R.id.more_keys_keyboard_view);
+        moreKeysKeyboardView.setIsRecentEmojiPopup(isRecentEmojiPopup);
         moreKeysKeyboardView.setKeyboard(moreKeysKeyboard);
         container.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
         final int[] lastCoords = CoordinateUtils.newInstance();
         tracker.getLastCoordinates(lastCoords);
 
-        final int bottomPadding = mKeyPreviewChoreographer.getBottomPaddingForKey(getContext(), key);
+        final int bottomPadding = mKeyPreviewChoreographer.getBottomPaddingForKey(getContext(), effectiveKey);
 
-        final int pointX = key.getDrawX() + key.getDrawWidth() / 2;
-        final int pointY = key.getY() + key.getHeight() - bottomPadding;
+        final int pointX = effectiveKey.getDrawX() + effectiveKey.getDrawWidth() / 2;
+        final int pointY = effectiveKey.getY() + effectiveKey.getHeight() - bottomPadding;
 
-        moreKeysKeyboardView.showMoreKeysPanel(this, this, pointX, pointY, mKeyboardActionListener, lastCoords, key.isFastLongPress());
+        moreKeysKeyboardView.showMoreKeysPanel(this, this, pointX, pointY, mKeyboardActionListener, lastCoords, effectiveKey.isFastLongPress());
         return moreKeysKeyboardView;
     }
 

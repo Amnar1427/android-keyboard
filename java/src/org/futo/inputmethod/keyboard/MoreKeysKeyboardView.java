@@ -38,6 +38,7 @@ import org.futo.inputmethod.latin.R;
 import org.futo.inputmethod.latin.common.Constants;
 import org.futo.inputmethod.latin.common.CoordinateUtils;
 import org.futo.inputmethod.latin.uix.theme.KeyDrawingConfiguration;
+import org.futo.inputmethod.v2keyboard.RecentEmojiPopupHelper;
 
 /**
  * A view that renders a virtual {@link MoreKeysKeyboard}. It handles rendering of keys and
@@ -53,6 +54,11 @@ public class MoreKeysKeyboardView extends KeyboardView implements MoreKeysPanel 
     private int mOriginX;
     private int mOriginY;
     private Key mCurrentKey;
+    private boolean mIsRecentEmojiPopup = false;
+
+    public void setIsRecentEmojiPopup(final boolean value) {
+        mIsRecentEmojiPopup = value;
+    }
 
     private int mActivePointerId;
 
@@ -223,11 +229,16 @@ public class MoreKeysKeyboardView extends KeyboardView implements MoreKeysPanel 
      * Performs the specific action for this panel when the user presses a key on the panel.
      */
     protected void onKeyInput(final Key key, final int x, final int y) {
+        final boolean wasRecentEmojiPopup = mIsRecentEmojiPopup;
         dismissMoreKeysPanel();
 
         final int code = key.getCode();
         if (code == Constants.CODE_OUTPUT_TEXT) {
-            mListener.onTextInput(mCurrentKey.getOutputText());
+            final String outputText = key.getOutputText();
+            mListener.onTextInput(outputText);
+            if (wasRecentEmojiPopup) {
+                RecentEmojiPopupHelper.recordRecentEmojiFromPopup(getContext(), outputText);
+            }
         } else if (code != Constants.CODE_UNSPECIFIED) {
             if (getKeyboard().hasProximityCharsCorrection(code)) {
                 mListener.onCodeInput(code, x, y, false /* isKeyRepeat */);
@@ -272,6 +283,7 @@ public class MoreKeysKeyboardView extends KeyboardView implements MoreKeysPanel 
 
     @Override
     public void dismissMoreKeysPanel() {
+        mIsRecentEmojiPopup = false;
         if (!isShowingInParent()) {
             return;
         }

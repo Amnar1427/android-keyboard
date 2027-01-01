@@ -111,6 +111,8 @@ public class SettingsValues {
     public final boolean mCustomBottomRowEnabled;
     public final String mBottomRowLeftKeys;
     public final String mBottomRowRightKeys;
+    public final boolean mGlobeLongPressRecentEmojis;
+    public final int mGlobeLongPressEmojiCount;
     public final boolean mUseDictionaryKeyBoosting;
     public final int mScreenMetrics;
 
@@ -201,6 +203,8 @@ public class SettingsValues {
         mCustomBottomRowEnabled = prefs.getBoolean(Settings.PREF_BOTTOM_ROW_CUSTOM_ENABLED, false);
         mBottomRowLeftKeys = prefs.getString(Settings.PREF_BOTTOM_ROW_LEFT_KEYS, BottomRowCustomizationKt.DEFAULT_BOTTOM_ROW_LEFT_KEYS);
         mBottomRowRightKeys = prefs.getString(Settings.PREF_BOTTOM_ROW_RIGHT_KEYS, BottomRowCustomizationKt.DEFAULT_BOTTOM_ROW_RIGHT_KEYS);
+        mGlobeLongPressRecentEmojis = prefs.getBoolean(Settings.PREF_GLOBE_LONGPRESS_RECENT_EMOJIS, true);
+        mGlobeLongPressEmojiCount = prefs.getInt(Settings.PREF_GLOBE_LONGPRESS_EMOJI_COUNT, 10);
         mUseDictionaryKeyBoosting = prefs.getBoolean(Settings.PREF_USE_DICT_KEY_BOOSTING, true);
         mUseContactsDict = prefs.getBoolean(Settings.PREF_KEY_USE_CONTACTS_DICT, true);
         mUsePersonalizedDicts = prefs.getBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, true);

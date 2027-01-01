@@ -854,6 +854,31 @@ val LayoutAndSpacingMenu = UserSettingsMenu(
                 steps = 7
             )
         },
+        userSettingToggleSharedPrefs(
+            title = R.string.globe_longpress_recent_emojis_title,
+            subtitle = R.string.globe_longpress_recent_emojis_subtitle,
+            key = Settings.PREF_GLOBE_LONGPRESS_RECENT_EMOJIS,
+            default = { true },
+        ),
+        UserSetting(
+            name = R.string.globe_longpress_emoji_count_title,
+            subtitle = R.string.globe_longpress_emoji_count_subtitle,
+            visibilityCheck = {
+                useSharedPrefsBool(Settings.PREF_GLOBE_LONGPRESS_RECENT_EMOJIS, true).value
+            }
+        ) {
+            SettingSliderSharedPrefsInt(
+                title = stringResource(R.string.globe_longpress_emoji_count_title),
+                subtitle = stringResource(R.string.globe_longpress_emoji_count_subtitle),
+                key = Settings.PREF_GLOBE_LONGPRESS_EMOJI_COUNT,
+                default = 10,
+                range = 3.0f..20.0f,
+                hardRange = 3.0f..20.0f,
+                transform = { it.roundToInt() },
+                indicator = { "$it" },
+                steps = 16
+            )
+        },
         userSettingDecorationOnly {
             BottomRowEditorSection()
         },
