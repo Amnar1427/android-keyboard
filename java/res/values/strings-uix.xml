@@ -775,4 +775,8 @@ Default is %1$s</string>
     <string name="spacebar_hold_mode_off">Off</string>
     <string name="spacebar_popup_item_count_title">Items in spacebar popup</string>
     <string name="spacebar_popup_item_count_subtitle">Number of recent emojis (3–20) or clipboard clips (up to 8) shown when holding Spacebar</string>
+
+    <!-- Custom fork: Sliding key preview line toggle -->
+    <string name="sliding_key_preview_line_title">Show sliding key line</string>
+    <string name="sliding_key_preview_line_subtitle">Draw a connecting line while sliding from ?123 or Shift to another key</string>
 </resources>

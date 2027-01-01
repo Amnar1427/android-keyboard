@@ -86,6 +86,7 @@ import org.futo.inputmethod.accessibility.AccessibilityUtils
 import org.futo.inputmethod.engine.IMESettingsMenu
 import org.futo.inputmethod.latin.HideKeyboardWhenHardKeyboardConnected
 import org.futo.inputmethod.latin.R
+import org.futo.inputmethod.latin.settings.DebugSettings
 import org.futo.inputmethod.latin.settings.LongPressKey
 import org.futo.inputmethod.latin.settings.LongPressKeyLayoutSetting
 import org.futo.inputmethod.latin.settings.Settings
@@ -904,6 +905,12 @@ val LayoutAndSpacingMenu = UserSettingsMenu(
                 steps = 16
             )
         },
+        userSettingToggleSharedPrefs(
+            title = R.string.sliding_key_preview_line_title,
+            subtitle = R.string.sliding_key_preview_line_subtitle,
+            key = DebugSettings.PREF_SLIDING_KEY_INPUT_PREVIEW,
+            default = { false },
+        ),
         userSettingDecorationOnly {
             BottomRowEditorSection()
         },
