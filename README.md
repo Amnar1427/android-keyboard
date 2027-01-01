@@ -1,6 +1,17 @@
 # FUTO Keyboard (Modified Personal Fork)
 
-> **Modification Notice:** This is a personal, non-commercial modified fork of FUTO Keyboard maintained by Ammar Almalki (`Amnar1427`). Added features include independent horizontal/vertical key gap controls, spacebar width boost and bottom-row comma/period toggles, a quick Incognito Mode action bar toggle, and a 2D circular cursor touchpad action.
+> **Modification Notice:** This is a free, non-commercial modified fork of [FUTO Keyboard](https://github.com/futo-org/android-keyboard/) based on upstream `master` (`0e0389a`), maintained by Ammar Almalki (`Amnar1427`). Original payment functionality and licensing notices are preserved. Licensed under the [FUTO Source First License 1.1-kb](LICENSE.md).
+
+**Download:** Grab the latest APK from the [Releases page](https://github.com/Amnar1427/android-keyboard/releases/latest) (offline-verified, installs side-by-side with official FUTO Keyboard).
+
+## Custom Features Added in This Fork
+
+- **Key Spacing** (`Keyboard → Key Spacing`): Independent horizontal (`Auto` or `0–12 dp`) and vertical (`Auto` or `0–16 dp`) key gap sliders with a live test input field.
+- **Bottom Row Builder** (`Keyboard → Bottom Row Builder`): Add up to 6 custom keys freely split left/right of the spacebar (Language switch, Emoji, Smart comma `, / @`, Period `.`, Cursor Touchpad, Incognito Mode, Clipboard, Voice input, Undo, Settings), live proportional preview, smart auto-shrinking (spacebar `>= 22%`), and Spacebar width boost (`0%–40%`).
+- **Spacebar Long-Press Shortcut** (`Keyboard → Long-Press Keys & Spacebar`): Choose between Recent emojis popup, Recent clipboard popup, Quick tools popup, Switch to next language (instant), Move cursor, Switch language (IME picker), or Off—all running at standard `1x` `Long-Press duration` with a configurable item count slider (`3–20` emojis; up to `8` clipboard clips).
+- **Sliding Key Line Toggle** (`Typing → Show sliding key line`): Disables the legacy AOSP sliding rubber-band line from `?123` / `Shift` by default, with a toggle to restore it.
+- **Quick Incognito Mode** (Action Bar / `Edit Actions` / Bottom Row): Highlighted toggle pausing word learning, personal dictionary updates, neural LM training, clipboard capture, and recent-emoji recording (plus Japanese `incognitoMode`).
+- **2D Circular Cursor Touchpad** (Action Bar / `Edit Actions` / Bottom Row): Precision drag + outer-edge joystick repeat with `Shift` (Select), `Ctrl` (Word Jump), Select All, Copy, Cut, Paste, and Backspace.
 
 The goal is to make a good modern keyboard that stays offline and doesn't spy on you. This keyboard is a fork of [LatinIME, The Android Open-Source Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME), with significant changes made to it.
 
