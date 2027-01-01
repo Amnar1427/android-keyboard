@@ -36,7 +36,6 @@ import androidx.core.content.edit
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.settings.Settings
 import org.futo.inputmethod.latin.uix.settings.DataStoreItem
-import org.futo.inputmethod.latin.uix.settings.ScreenTitle
 import org.futo.inputmethod.latin.uix.settings.SettingToggleRaw
 import org.futo.inputmethod.latin.uix.settings.Tip
 import org.futo.inputmethod.latin.uix.settings.useSharedPrefsBool
@@ -355,8 +354,6 @@ fun BottomRowEditorSection() {
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        ScreenTitle(stringResource(R.string.bottom_row_editor_title))
-
         SettingToggleRaw(
             title = stringResource(R.string.bottom_row_custom_enable),
             subtitle = stringResource(R.string.bottom_row_custom_enable_subtitle),

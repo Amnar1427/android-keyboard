@@ -642,6 +642,30 @@ val LongPressMenu = UserSettingsMenu(
             )
         },
 
+        UserSetting(
+            name = R.string.spacebar_popup_item_count_title,
+            subtitle = R.string.spacebar_popup_item_count_subtitle,
+            visibilityCheck = {
+                val mode = useSharedPrefsInt(
+                    key = Settings.PREF_SPACEBAR_HOLD_MODE,
+                    default = Settings.SPACEBAR_MODE_RECENT_EMOJIS
+                ).value
+                mode == Settings.SPACEBAR_MODE_RECENT_EMOJIS || mode == Settings.SPACEBAR_MODE_RECENT_CLIPBOARD
+            }
+        ) {
+            SettingSliderSharedPrefsInt(
+                title = stringResource(R.string.spacebar_popup_item_count_title),
+                subtitle = stringResource(R.string.spacebar_popup_item_count_subtitle),
+                key = Settings.PREF_SPACEBAR_POPUP_ITEM_COUNT,
+                default = 10,
+                range = 3.0f..20.0f,
+                hardRange = 3.0f..20.0f,
+                transform = { it.roundToInt() },
+                indicator = { "$it" },
+                steps = 16
+            )
+        },
+
         // TODO: Might not work well for showing up in search
         UserSetting(name = R.string.morekey_settings_layout) {
             val context = LocalContext.current
@@ -796,9 +820,9 @@ val NumberRowSettingMenu = UserSettingsMenu(
     )
 )
 
-val LayoutAndSpacingMenu = UserSettingsMenu(
-    title = R.string.layout_spacing_settings_title,
-    navPath = "layoutSpacing", registerNavPath = true,
+val KeySpacingMenu = UserSettingsMenu(
+    title = R.string.key_spacing_settings_title,
+    navPath = "keySpacing", registerNavPath = true,
     settings = listOf(
         UserSetting(
             name = R.string.layout_spacing_horizontal_gap,
@@ -840,6 +864,19 @@ val LayoutAndSpacingMenu = UserSettingsMenu(
                 steps = 16
             )
         },
+        userSettingDecorationOnly {
+            AndroidTextInput(allowPredictions = false, autoshow = false)
+        }
+    )
+)
+
+val BottomRowBuilderMenu = UserSettingsMenu(
+    title = R.string.bottom_row_editor_title,
+    navPath = "bottomRowBuilder", registerNavPath = true,
+    settings = listOf(
+        userSettingDecorationOnly {
+            BottomRowEditorSection()
+        },
         UserSetting(
             name = R.string.layout_spacing_spacebar_boost,
             subtitle = R.string.layout_spacing_spacebar_boost_subtitle,
@@ -860,62 +897,6 @@ val LayoutAndSpacingMenu = UserSettingsMenu(
                 steps = 7
             )
         },
-        UserSetting(name = R.string.morekey_settings_spacebar_hold_shortcut) {
-            val setting = useSharedPrefsInt(
-                key = Settings.PREF_SPACEBAR_HOLD_MODE,
-                default = remember { Settings.getInstance().current?.mSpacebarHoldMode ?: Settings.SPACEBAR_MODE_RECENT_EMOJIS }
-            )
-
-            val modes = mapOf(
-                Settings.SPACEBAR_MODE_RECENT_EMOJIS to stringResource(R.string.spacebar_hold_mode_recent_emojis),
-                Settings.SPACEBAR_MODE_RECENT_CLIPBOARD to stringResource(R.string.spacebar_hold_mode_recent_clipboard),
-                Settings.SPACEBAR_MODE_QUICK_ACTIONS to stringResource(R.string.spacebar_hold_mode_quick_actions),
-                Settings.SPACEBAR_MODE_CURSOR to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_cursor),
-                Settings.SPACEBAR_MODE_SWITCH_NEXT_LANGUAGE to stringResource(R.string.spacebar_hold_mode_switch_next_language),
-                Settings.SPACEBAR_MODE_LANGUAGE to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_language),
-                Settings.SPACEBAR_MODE_OFF to stringResource(R.string.spacebar_hold_mode_off),
-            )
-
-            DropDownPickerSettingItem(
-                label = stringResource(R.string.morekey_settings_spacebar_hold_shortcut),
-                options = modes.keys.toList(),
-                selection = setting.value,
-                onSet = { setting.setValue(it) },
-                getDisplayName = { modes[it] ?: "?" },
-            )
-        },
-        UserSetting(
-            name = R.string.spacebar_popup_item_count_title,
-            subtitle = R.string.spacebar_popup_item_count_subtitle,
-            visibilityCheck = {
-                val mode = useSharedPrefsInt(
-                    key = Settings.PREF_SPACEBAR_HOLD_MODE,
-                    default = Settings.SPACEBAR_MODE_RECENT_EMOJIS
-                ).value
-                mode == Settings.SPACEBAR_MODE_RECENT_EMOJIS || mode == Settings.SPACEBAR_MODE_RECENT_CLIPBOARD
-            }
-        ) {
-            SettingSliderSharedPrefsInt(
-                title = stringResource(R.string.spacebar_popup_item_count_title),
-                subtitle = stringResource(R.string.spacebar_popup_item_count_subtitle),
-                key = Settings.PREF_SPACEBAR_POPUP_ITEM_COUNT,
-                default = 10,
-                range = 3.0f..20.0f,
-                hardRange = 3.0f..20.0f,
-                transform = { it.roundToInt() },
-                indicator = { "$it" },
-                steps = 16
-            )
-        },
-        userSettingToggleSharedPrefs(
-            title = R.string.sliding_key_preview_line_title,
-            subtitle = R.string.sliding_key_preview_line_subtitle,
-            key = DebugSettings.PREF_SLIDING_KEY_INPUT_PREVIEW,
-            default = { false },
-        ),
-        userSettingDecorationOnly {
-            BottomRowEditorSection()
-        },
         userSettingDecorationOnly {
             AndroidTextInput(allowPredictions = false, autoshow = false)
         }
@@ -934,11 +915,18 @@ val KeyboardSettingsMenu = UserSettingsMenu(
             icon = R.drawable.maximize
         ),
         userSettingNavigationItem(
-            title = R.string.layout_spacing_settings_title,
-            subtitle = R.string.layout_spacing_settings_subtitle,
+            title = R.string.key_spacing_settings_title,
+            subtitle = R.string.key_spacing_settings_subtitle,
             style = NavigationItemStyle.Misc,
-            navigateTo = LayoutAndSpacingMenu.navPath,
+            navigateTo = KeySpacingMenu.navPath,
             icon = R.drawable.move
+        ),
+        userSettingNavigationItem(
+            title = R.string.bottom_row_editor_title,
+            subtitle = R.string.bottom_row_builder_settings_subtitle,
+            style = NavigationItemStyle.Misc,
+            navigateTo = BottomRowBuilderMenu.navPath,
+            icon = R.drawable.space
         ),
         userSettingToggleSharedPrefs(
             title = R.string.keyboard_settings_show_number_row,
@@ -1042,6 +1030,12 @@ val TypingSettingsMenu = UserSettingsMenu(
             title = R.string.popup_on_keypress,
             key = Settings.PREF_POPUP_ON,
             default = {booleanResource(R.bool.config_default_key_preview_popup)}
+        ),
+        userSettingToggleSharedPrefs(
+            title = R.string.sliding_key_preview_line_title,
+            subtitle = R.string.sliding_key_preview_line_subtitle,
+            key = DebugSettings.PREF_SLIDING_KEY_INPUT_PREVIEW,
+            default = { false },
         ),
         userSettingToggleSharedPrefs(
             title = R.string.vibrate_on_keypress,

@@ -780,4 +780,9 @@ Default is %1$s</string>
     <!-- Custom fork: Sliding key preview line toggle -->
     <string name="sliding_key_preview_line_title">Show sliding key line</string>
     <string name="sliding_key_preview_line_subtitle">Draw a connecting line while sliding from ?123 or Shift to another key</string>
+
+    <!-- Custom fork: Reorganized settings titles -->
+    <string name="key_spacing_settings_title">Key Spacing</string>
+    <string name="key_spacing_settings_subtitle">Adjust horizontal and vertical space between keys</string>
+    <string name="bottom_row_builder_settings_subtitle">Customize keys around the spacebar with a live preview and spacebar width boost</string>
 </resources>

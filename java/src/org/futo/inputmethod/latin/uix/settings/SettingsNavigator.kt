@@ -42,9 +42,10 @@ import org.futo.inputmethod.latin.uix.settings.pages.HomeScreenLite
 import org.futo.inputmethod.latin.uix.settings.pages.KASROZMenu
 import org.futo.inputmethod.latin.uix.settings.pages.KeyboardAndTypingScreen
 import org.futo.inputmethod.latin.uix.settings.pages.KeyboardSettingsMenu
+import org.futo.inputmethod.latin.uix.settings.pages.BottomRowBuilderMenu
+import org.futo.inputmethod.latin.uix.settings.pages.KeySpacingMenu
 import org.futo.inputmethod.latin.uix.settings.pages.LanguageSettingsLite
 import org.futo.inputmethod.latin.uix.settings.pages.LanguagesScreen
-import org.futo.inputmethod.latin.uix.settings.pages.LayoutAndSpacingMenu
 import org.futo.inputmethod.latin.uix.settings.pages.LongPressMenu
 import org.futo.inputmethod.latin.uix.settings.pages.MiscMenu
 import org.futo.inputmethod.latin.uix.settings.pages.NumberRowSettingMenu
@@ -99,7 +100,8 @@ val SettingsMenus = listOf(
     HomeScreenLite,
     LanguageSettingsLite,
     KeyboardSettingsMenu,
-    LayoutAndSpacingMenu,
+    KeySpacingMenu,
+    BottomRowBuilderMenu,
     NumberRowSettingMenu,
     TypingSettingsMenu,
     ResizeMenuLite,
