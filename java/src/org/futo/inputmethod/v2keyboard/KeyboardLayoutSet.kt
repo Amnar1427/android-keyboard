@@ -89,7 +89,11 @@ data class KeyboardLayoutSetV2Params(
     val alternativePeriodKey: Boolean,
     val gap: Float = 4.0f,
     val bottomActionKey: Int?,
-    val longPressKeySettings: LongPressKeySettings? = null
+    val longPressKeySettings: LongPressKeySettings? = null,
+    val verticalGap: Float = gap * 2.0f,
+    val spacebarWidthBoost: Int = 0,
+    val hideBottomCommaKey: Boolean = false,
+    val hideBottomPeriodKey: Boolean = false
 )
 
 class KeyboardLayoutSetV2 internal constructor(
@@ -306,7 +310,12 @@ Layout: $layoutName
             params.arrowRow,
             params.alternativePeriodKey,
             params.longPressKeySettings ?: LongPressKeySettings.load(context),
-            element
+            element,
+            params.spacebarWidthBoost,
+            params.hideBottomCommaKey,
+            params.hideBottomPeriodKey,
+            params.gap,
+            params.verticalGap
         )
 
         val layout = getKeyboardLayoutForElement(element)
@@ -324,7 +333,8 @@ Layout: $layoutName
             size = params.computedSize,
             gap = params.gap.dp,
             standardRowHeight = singularRowHeight,
-            element = element
+            element = element,
+            verticalGap = params.verticalGap.dp
         )
 
         try {

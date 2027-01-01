@@ -712,4 +712,29 @@ Default is %1$s</string>
     <string name="personal_dictionary_delete_additional_file">Delete extra dictionary file?</string>
     <!-- %1$s will be replaced with the custom dictionary name -->
     <string name="personal_dictionary_delete_additional_file_text">%1$s will be deleted</string>
+
+    <!-- Custom fork: Layout spacing & bottom row -->
+    <string name="layout_spacing_settings_title">Key Spacing &amp; Bottom Row</string>
+    <string name="layout_spacing_settings_subtitle">Adjust horizontal/vertical gaps, spacebar width, and bottom row keys</string>
+    <string name="layout_spacing_horizontal_gap">Horizontal key gap</string>
+    <string name="layout_spacing_horizontal_gap_subtitle">Space between keys side-by-side</string>
+    <string name="layout_spacing_vertical_gap">Vertical key gap</string>
+    <string name="layout_spacing_vertical_gap_subtitle">Space between keyboard rows</string>
+    <string name="layout_spacing_auto">Auto</string>
+    <string name="layout_spacing_default">Default</string>
+    <string name="layout_spacing_dp_value">%1$d dp</string>
+    <string name="layout_spacing_spacebar_boost">Spacebar width boost</string>
+    <string name="layout_spacing_spacebar_boost_subtitle">Shrink bottom row side keys to make the spacebar wider</string>
+    <string name="layout_spacing_hide_comma">Hide comma key</string>
+    <string name="layout_spacing_hide_comma_subtitle">Hide bottom-row comma in text mode to widen the spacebar (keeps / in URL and @ in Email)</string>
+    <string name="layout_spacing_hide_period">Hide period key</string>
+    <string name="layout_spacing_hide_period_subtitle">Hide bottom-row period in text mode to widen the spacebar (keeps . in URL and Email)</string>
+
+    <!-- Custom fork: Incognito mode -->
+    <string name="action_incognito_title">Incognito Mode</string>
+    <string name="action_incognito_enabled">Incognito mode enabled: learning and clipboard capture paused</string>
+    <string name="action_incognito_disabled">Incognito mode disabled</string>
+
+    <!-- Custom fork: 2D cursor touchpad -->
+    <string name="action_cursor_touchpad_title">Cursor Touchpad</string>
 </resources>

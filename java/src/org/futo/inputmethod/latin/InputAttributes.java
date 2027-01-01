@@ -27,6 +27,7 @@ import android.view.inputmethod.EditorInfo;
 import androidx.annotation.Nullable;
 
 import org.futo.inputmethod.latin.common.StringUtils;
+import org.futo.inputmethod.latin.uix.actions.IncognitoModeState;
 import org.futo.inputmethod.latin.utils.InputTypeUtils;
 
 import java.util.ArrayList;
@@ -184,7 +185,7 @@ public final class InputAttributes {
             noLearning = (mEditorInfo.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0;
         }
 
-        mNoLearning = noLearning || mIsPasswordField || mIsCodeField;
+        mNoLearning = noLearning || mIsPasswordField || mIsCodeField || IncognitoModeState.isIncognitoEnabled();
 
         final Map<String, String> privateImeOptions = parsePrivateImeOptions(editorInfo);
         if(privateImeOptions.containsKey("org.futo.inputmethod.latin.ForceLocale")) {

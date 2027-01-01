@@ -33,6 +33,7 @@ import org.futo.inputmethod.keyboard.internal.KeyboardLayoutKind
 import org.futo.inputmethod.latin.BuildConfig
 import org.futo.inputmethod.latin.InputConnectionUtil
 import org.futo.inputmethod.latin.R
+import org.futo.inputmethod.latin.uix.actions.IncognitoModeState
 import org.futo.inputmethod.latin.Subtypes
 import org.futo.inputmethod.latin.SubtypesSetting
 import org.futo.inputmethod.latin.SuggestedWords
@@ -434,7 +435,7 @@ class JapaneseIME(val helper: IMEHelper) : IMEInterface {
             yenSignCharacter = ProtoConfig.Config.YenSignCharacter.YEN_SIGN
 
             historyLearningLevel = when {
-                settings.mInputAttributes.mNoLearning || !settings.isPersonalizationEnabled ->
+                settings.mInputAttributes.mNoLearning || !settings.isPersonalizationEnabled || IncognitoModeState.isIncognitoEnabled ->
                     ProtoConfig.Config.HistoryLearningLevel.READ_ONLY
 
                 //BuildConfig.DEBUG ->
@@ -443,7 +444,7 @@ class JapaneseIME(val helper: IMEHelper) : IMEInterface {
                 else ->
                     ProtoConfig.Config.HistoryLearningLevel.DEFAULT_HISTORY
             }
-            incognitoMode = false
+            incognitoMode = IncognitoModeState.isIncognitoEnabled
             generalConfig = ProtoConfig.GeneralConfig.newBuilder().apply {
                 uploadUsageStats = false
             }.build()

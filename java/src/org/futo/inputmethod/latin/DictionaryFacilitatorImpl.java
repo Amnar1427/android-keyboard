@@ -38,6 +38,7 @@ import org.futo.inputmethod.latin.personalization.UserHistoryDictionary;
 import org.futo.inputmethod.latin.settings.Settings;
 import org.futo.inputmethod.latin.settings.SettingsValues;
 import org.futo.inputmethod.latin.settings.SettingsValuesForSuggestion;
+import org.futo.inputmethod.latin.uix.actions.IncognitoModeState;
 import org.futo.inputmethod.latin.utils.ExecutorUtils;
 import org.futo.inputmethod.latin.utils.SuggestionResults;
 
@@ -275,7 +276,7 @@ public class DictionaryFacilitatorImpl implements DictionaryFacilitator {
     @Override
     public void onEmailTyped(String email) {
         SettingsValues settings = Settings.getInstance().getCurrent();
-        if(!settings.isPersonalizationEnabled() || settings.mInputAttributes.mNoLearning) return;
+        if(!settings.isPersonalizationEnabled() || settings.mInputAttributes.mNoLearning || IncognitoModeState.isIncognitoEnabled()) return;
 
         if(email == null) return;
 

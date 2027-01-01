@@ -1,4 +1,6 @@
-# FUTO Keyboard
+# FUTO Keyboard (Modified Personal Fork)
+
+> **Modification Notice:** This is a personal, non-commercial modified fork of FUTO Keyboard maintained by Ammar Almalki (`Amnar1427`). Added features include independent horizontal/vertical key gap controls, spacebar width boost and bottom-row comma/period toggles, a quick Incognito Mode action bar toggle, and a 2D circular cursor touchpad action.
 
 The goal is to make a good modern keyboard that stays offline and doesn't spy on you. This keyboard is a fork of [LatinIME, The Android Open-Source Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME), with significant changes made to it.
 

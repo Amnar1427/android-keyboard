@@ -153,6 +153,12 @@ public final class KeyboardSwitcher implements SwitchActions {
             return;
         }
 
+        final float defaultGap = sizingCalculator.calculateGap();
+        final float horizontalGap = settingsValues.mHorizontalGapDp >= 0
+                ? (float) settingsValues.mHorizontalGapDp : defaultGap;
+        final float verticalGap = settingsValues.mVerticalGapDp >= 0
+                ? (float) settingsValues.mVerticalGapDp : defaultGap * 2.0f;
+
         final KeyboardLayoutSetV2Params params = new KeyboardLayoutSetV2Params(
                 computedSize,
                 layoutSetName,
@@ -164,9 +170,13 @@ public final class KeyboardSwitcher implements SwitchActions {
                 settingsValues.mUseLocalNumbers,
                 settingsValues.mIsArrowRowEnabled,
                 settingsValues.mIsUsingAlternativePeriodKey,
-                sizingCalculator.calculateGap(),
+                horizontalGap,
                 settingsValues.mShowsActionKey ? settingsValues.mActionKeyId : null,
-                LongPressKeySettings.load(mThemeContext)
+                LongPressKeySettings.load(mThemeContext),
+                verticalGap,
+                settingsValues.mSpacebarWidthBoost,
+                settingsValues.mHideBottomCommaKey,
+                settingsValues.mHideBottomPeriodKey
         );
 
         try {

@@ -29,6 +29,7 @@ import org.futo.inputmethod.latin.inputlogic.InputLogic
 import org.futo.inputmethod.latin.settings.Settings
 import org.futo.inputmethod.latin.uix.SettingsKey
 import org.futo.inputmethod.latin.uix.USE_TRANSFORMER_FINETUNING
+import org.futo.inputmethod.latin.uix.actions.IncognitoModeState
 import org.futo.inputmethod.latin.uix.getSetting
 import org.futo.inputmethod.latin.utils.SuggestionResults
 import kotlin.math.ceil
@@ -524,7 +525,7 @@ public class LanguageModelFacilitator(
     ) {
         if(shouldPassThroughToLegacy()) return
         if(!trainingEnabled) return
-        if(settings.current?.mInputAttributes?.mNoLearning != false) return
+        if(settings.current?.mInputAttributes?.mNoLearning != false || IncognitoModeState.isIncognitoEnabled) return
 
         if(dictionaryFacilitator.mostConfidentLocale != languageModel?.locale) return
 

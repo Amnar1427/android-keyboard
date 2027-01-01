@@ -790,6 +790,88 @@ val NumberRowSettingMenu = UserSettingsMenu(
     )
 )
 
+val LayoutAndSpacingMenu = UserSettingsMenu(
+    title = R.string.layout_spacing_settings_title,
+    navPath = "layoutSpacing", registerNavPath = true,
+    settings = listOf(
+        UserSetting(
+            name = R.string.layout_spacing_horizontal_gap,
+            subtitle = R.string.layout_spacing_horizontal_gap_subtitle,
+        ) {
+            val resources = LocalResources.current
+            SettingSliderSharedPrefsInt(
+                title = stringResource(R.string.layout_spacing_horizontal_gap),
+                subtitle = stringResource(R.string.layout_spacing_horizontal_gap_subtitle),
+                key = Settings.PREF_KEY_HORIZONTAL_GAP_DP,
+                default = -1,
+                range = -1.0f..12.0f,
+                hardRange = -1.0f..16.0f,
+                transform = { it.roundToInt() },
+                indicator = {
+                    if (it < 0) resources.getString(R.string.layout_spacing_auto)
+                    else resources.getString(R.string.layout_spacing_dp_value, it)
+                },
+                steps = 12
+            )
+        },
+        UserSetting(
+            name = R.string.layout_spacing_vertical_gap,
+            subtitle = R.string.layout_spacing_vertical_gap_subtitle,
+        ) {
+            val resources = LocalResources.current
+            SettingSliderSharedPrefsInt(
+                title = stringResource(R.string.layout_spacing_vertical_gap),
+                subtitle = stringResource(R.string.layout_spacing_vertical_gap_subtitle),
+                key = Settings.PREF_KEY_VERTICAL_GAP_DP,
+                default = -1,
+                range = -1.0f..16.0f,
+                hardRange = -1.0f..24.0f,
+                transform = { it.roundToInt() },
+                indicator = {
+                    if (it < 0) resources.getString(R.string.layout_spacing_auto)
+                    else resources.getString(R.string.layout_spacing_dp_value, it)
+                },
+                steps = 16
+            )
+        },
+        UserSetting(
+            name = R.string.layout_spacing_spacebar_boost,
+            subtitle = R.string.layout_spacing_spacebar_boost_subtitle,
+        ) {
+            val resources = LocalResources.current
+            SettingSliderSharedPrefsInt(
+                title = stringResource(R.string.layout_spacing_spacebar_boost),
+                subtitle = stringResource(R.string.layout_spacing_spacebar_boost_subtitle),
+                key = Settings.PREF_SPACEBAR_WIDTH_BOOST,
+                default = 0,
+                range = 0.0f..40.0f,
+                hardRange = 0.0f..40.0f,
+                transform = { it.roundToInt() },
+                indicator = {
+                    if (it == 0) resources.getString(R.string.layout_spacing_default)
+                    else "+$it%"
+                },
+                steps = 7
+            )
+        },
+        userSettingToggleSharedPrefs(
+            title = R.string.layout_spacing_hide_comma,
+            subtitle = R.string.layout_spacing_hide_comma_subtitle,
+            key = Settings.PREF_HIDE_BOTTOM_COMMA_KEY,
+            default = { false },
+        ),
+        userSettingToggleSharedPrefs(
+            title = R.string.layout_spacing_hide_period,
+            subtitle = R.string.layout_spacing_hide_period_subtitle,
+            key = Settings.PREF_HIDE_BOTTOM_PERIOD_KEY,
+            default = { false },
+        ),
+        userSettingDecorationOnly {
+            AndroidTextInput(allowPredictions = false, autoshow = false)
+        }
+    )
+)
+
 val KeyboardSettingsMenu = UserSettingsMenu(
     title = R.string.keyboard_settings_title,
     navPath = "keyboard", registerNavPath = true,
@@ -800,6 +882,13 @@ val KeyboardSettingsMenu = UserSettingsMenu(
             style = NavigationItemStyle.Misc,
             navigateTo = "resize",
             icon = R.drawable.maximize
+        ),
+        userSettingNavigationItem(
+            title = R.string.layout_spacing_settings_title,
+            subtitle = R.string.layout_spacing_settings_subtitle,
+            style = NavigationItemStyle.Misc,
+            navigateTo = LayoutAndSpacingMenu.navPath,
+            icon = R.drawable.move
         ),
         userSettingToggleSharedPrefs(
             title = R.string.keyboard_settings_show_number_row,

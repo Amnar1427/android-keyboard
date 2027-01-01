@@ -31,6 +31,7 @@ import org.futo.inputmethod.latin.InputAttributes;
 import org.futo.inputmethod.latin.R;
 import org.futo.inputmethod.latin.Subtypes;
 import org.futo.inputmethod.latin.uix.actions.ActionRegistry;
+import org.futo.inputmethod.latin.uix.actions.IncognitoModeState;
 import org.futo.inputmethod.latin.uix.actions.RegistryKt;
 import org.futo.inputmethod.latin.utils.AsyncResultHolder;
 import org.futo.inputmethod.latin.utils.ResourceUtils;
@@ -101,6 +102,11 @@ public class SettingsValues {
     public final boolean mUseLocalNumbers;
     public final boolean mIsArrowRowEnabled;
     public final boolean mIsUsingAlternativePeriodKey;
+    public final int mHorizontalGapDp;
+    public final int mVerticalGapDp;
+    public final int mSpacebarWidthBoost;
+    public final boolean mHideBottomCommaKey;
+    public final boolean mHideBottomPeriodKey;
     public final boolean mUseDictionaryKeyBoosting;
     public final int mScreenMetrics;
 
@@ -183,6 +189,11 @@ public class SettingsValues {
         mUseLocalNumbers = !prefs.getBoolean(Settings.PREF_USE_WESTERN_NUMERALS, false);
         mIsArrowRowEnabled = prefs.getBoolean(Settings.PREF_ENABLE_ARROW_ROW, false);
         mIsUsingAlternativePeriodKey = prefs.getBoolean(Settings.PREF_ENABLE_ALT_PERIOD_KEY, false) && SettingsValues.altPeriodKeyAllowedForLocale(mLocale);
+        mHorizontalGapDp = prefs.getInt(Settings.PREF_KEY_HORIZONTAL_GAP_DP, -1);
+        mVerticalGapDp = prefs.getInt(Settings.PREF_KEY_VERTICAL_GAP_DP, -1);
+        mSpacebarWidthBoost = prefs.getInt(Settings.PREF_SPACEBAR_WIDTH_BOOST, 0);
+        mHideBottomCommaKey = prefs.getBoolean(Settings.PREF_HIDE_BOTTOM_COMMA_KEY, false);
+        mHideBottomPeriodKey = prefs.getBoolean(Settings.PREF_HIDE_BOTTOM_PERIOD_KEY, false);
         mUseDictionaryKeyBoosting = prefs.getBoolean(Settings.PREF_USE_DICT_KEY_BOOSTING, true);
         mUseContactsDict = prefs.getBoolean(Settings.PREF_KEY_USE_CONTACTS_DICT, true);
         mUsePersonalizedDicts = prefs.getBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, true);
@@ -303,7 +314,7 @@ public class SettingsValues {
     }
 
     public boolean isPersonalizationEnabled() {
-        return mUsePersonalizedDicts;
+        return mUsePersonalizedDicts && !IncognitoModeState.isIncognitoEnabled();
     }
 
     public boolean isWordSeparator(final int code) {

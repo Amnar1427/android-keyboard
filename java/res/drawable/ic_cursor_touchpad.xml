@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Outer circle ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8"
+        android:pathData="M12,3A9,9 0 1,1 11.999,3Z" />
+    <!-- Center puck -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,9.5A2.5,2.5 0 1,1 11.999,9.5Z" />
+    <!-- Up arrow -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,5.2L10.3,7.3H13.7Z" />
+    <!-- Down arrow -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,18.8L10.3,16.7H13.7Z" />
+    <!-- Left arrow -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M5.2,12L7.3,10.3V13.7Z" />
+    <!-- Right arrow -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18.8,12L16.7,10.3V13.7Z" />
+</vector>

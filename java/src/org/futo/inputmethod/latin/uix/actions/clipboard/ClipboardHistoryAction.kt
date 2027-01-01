@@ -102,6 +102,7 @@ import org.futo.inputmethod.latin.uix.SettingsKey
 import org.futo.inputmethod.latin.uix.actions.BugInfo
 import org.futo.inputmethod.latin.uix.actions.BugViewerAction
 import org.futo.inputmethod.latin.uix.actions.BugViewerState
+import org.futo.inputmethod.latin.uix.actions.IncognitoModeState
 import org.futo.inputmethod.latin.uix.actions.PasteAction
 import org.futo.inputmethod.latin.uix.actions.fonttyper.SuperheroRenderer
 import org.futo.inputmethod.latin.uix.actions.throwIfDebug
@@ -581,6 +582,7 @@ class ClipboardHistoryManager(val context: Context, val coroutineScope: Lifecycl
 
     private val primaryClipChangedListener = object : ClipboardManager.OnPrimaryClipChangedListener {
             override fun onPrimaryClipChanged() {
+                if (IncognitoModeState.isIncognitoEnabled) return
                 if (!context.getSettingBlocking(ClipboardHistoryEnabled)) return
 
                 val clip = try {

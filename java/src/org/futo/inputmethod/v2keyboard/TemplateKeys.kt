@@ -294,6 +294,9 @@ data class ContextualKey(
     )
 
     private fun selectKey(params: KeyboardParams, keyboard: Keyboard): Key? {
+        if (params.mId.mHideBottomCommaKey && (params.mId.mMode == KeyboardId.MODE_TEXT || params.mId.mMode == KeyboardId.MODE_IM)) {
+            return null
+        }
         val key = keys[params.mId.mMode] ?: fallbackKey
 
         return key
@@ -393,17 +396,26 @@ data class PeriodKey(
         params: KeyboardParams,
         row: Row,
         keyboard: Keyboard
-    ): Boolean = default.countsToKeyCoordinate(params, row, keyboard)
+    ): Boolean = if (params.mId.mHideBottomPeriodKey && params.mId.mMode != KeyboardId.MODE_URL && params.mId.mMode != KeyboardId.MODE_EMAIL) {
+        false
+    } else {
+        default.countsToKeyCoordinate(params, row, keyboard)
+    }
 
     override fun computeData(
         params: KeyboardParams,
         row: Row,
         keyboard: Keyboard,
         coordinate: KeyCoordinate
-    ): ComputedKeyData? = when(params.mId.mAlternativePeriodKey) {
-        false -> default
-        true -> alternative
-    }.computeData(params, row, keyboard, coordinate)
+    ): ComputedKeyData? {
+        if (params.mId.mHideBottomPeriodKey && params.mId.mMode != KeyboardId.MODE_URL && params.mId.mMode != KeyboardId.MODE_EMAIL) {
+            return null
+        }
+        return when(params.mId.mAlternativePeriodKey) {
+            false -> default
+            true -> alternative
+        }.computeData(params, row, keyboard, coordinate)
+    }
 }
 
 val TemplatePeriodKey = PeriodKey()

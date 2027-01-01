@@ -56,6 +56,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -121,6 +122,8 @@ import org.futo.inputmethod.latin.SuggestionBlacklist
 import org.futo.inputmethod.latin.common.Constants
 import org.futo.inputmethod.latin.suggestions.SuggestionStripViewListener
 import org.futo.inputmethod.latin.uix.actions.FavoriteActions
+import org.futo.inputmethod.latin.uix.actions.IncognitoAction
+import org.futo.inputmethod.latin.uix.actions.IncognitoModeState
 import org.futo.inputmethod.latin.uix.actions.MoreActionsAction
 import org.futo.inputmethod.latin.uix.actions.PinnedActions
 import org.futo.inputmethod.latin.uix.actions.toActionList
@@ -548,9 +551,26 @@ fun LazyItemScope.ActionItem(idx: Int, action: Action, onSelect: (Action) -> Uni
         .width(width)
         .fillMaxHeight()
 
-    val contentCol = LocalKeyboardScheme.current.onBackground
+    val isIncognito by IncognitoModeState.flow.collectAsState()
+    val isIncognitoActive = action == IncognitoAction && isIncognito
+    val activeBg = LocalKeyboardScheme.current.primary
+    val contentCol = if (isIncognitoActive) {
+        LocalKeyboardScheme.current.onPrimary
+    } else {
+        LocalKeyboardScheme.current.onBackground
+    }
+    val circleRadius = with(LocalDensity.current) { 16.dp.toPx() }
 
     Box(modifier = modifier
+        .drawBehind {
+            if (isIncognitoActive) {
+                drawCircle(
+                    color = activeBg,
+                    radius = circleRadius,
+                    style = Fill
+                )
+            }
+        }
         .clip(CircleShape)
         .combinedClickable(
             onLongClick = action.altPressImpl?.let { { onLongSelect(action) } },
@@ -567,8 +587,18 @@ fun LazyItemScope.ActionItem(idx: Int, action: Action, onSelect: (Action) -> Uni
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ActionItemSmall(action: Action, onSelect: (Action) -> Unit, onLongSelect: (Action) -> Unit) {
-    val bgCol = LocalKeyboardScheme.current.keyboardContainer
-    val fgCol = LocalKeyboardScheme.current.onKeyboardContainer
+    val isIncognito by IncognitoModeState.flow.collectAsState()
+    val isIncognitoActive = action == IncognitoAction && isIncognito
+    val bgCol = if (isIncognitoActive) {
+        LocalKeyboardScheme.current.primary
+    } else {
+        LocalKeyboardScheme.current.keyboardContainer
+    }
+    val fgCol = if (isIncognitoActive) {
+        LocalKeyboardScheme.current.onPrimary
+    } else {
+        LocalKeyboardScheme.current.onKeyboardContainer
+    }
 
     val circleRadius = with(LocalDensity.current) {
         16.dp.toPx()

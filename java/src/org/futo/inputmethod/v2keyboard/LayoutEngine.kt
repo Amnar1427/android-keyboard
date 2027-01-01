@@ -104,6 +104,7 @@ data class LayoutParams(
     val gap: Dp,
     val standardRowHeight: Double,
     val element: KeyboardLayoutElement,
+    val verticalGap: Dp = gap * 2,
 )
 
 data class LayoutEngine(
@@ -113,7 +114,7 @@ data class LayoutEngine(
     val layoutParams: LayoutParams
 ) {
     val horizontalGap = layoutParams.gap
-    val verticalGap = layoutParams.gap * 2
+    val verticalGap = layoutParams.verticalGap
 
     val effectiveRows = keyboard.getEffectiveRows(params.mId.mNumberRowMode)
 
@@ -178,7 +179,10 @@ data class LayoutEngine(
         layoutWidth
     }
 
-    private val minimumBottomFunctionalKeyWidth = (layoutWidth * keyboard.minimumBottomRowFunctionalKeyWidth)
+    private val spacebarBoostFactor = 1.0f - (params.mId.mSpacebarWidthBoost.coerceIn(0, 40) / 100.0f)
+
+    private val minimumBottomFunctionalKeyWidth = (layoutWidth * keyboard.minimumBottomRowFunctionalKeyWidth * spacebarBoostFactor)
+        .coerceAtLeast(layoutWidth * 0.085f)
 
     private val regularKeyWidth = computeRegularKeyWidth()
     private val unsplitRegularKeyWidth = computeRegularKeyWidth(unsplitLayoutWidth)
@@ -188,7 +192,8 @@ data class LayoutEngine(
     private val maxFunctionalKeyWidth = (layoutWidth * maxOf(0.15f,
         keyboard.overrideWidths[KeyWidth.FunctionalKey] ?: 0.15f))
 
-    private val bottomRegularKeyWidth = 0.1f * layoutWidth
+    private val bottomRegularKeyWidth = (0.1f * layoutWidth * spacebarBoostFactor)
+        .coerceAtLeast(layoutWidth * 0.06f)
 
 
     private fun computeRegularKeyWidth(layoutWidth: Int = this.layoutWidth): Float {
@@ -455,7 +460,9 @@ data class LayoutEngine(
                     row = it,
                     regularKeyWidth = rowRegularKeyWidths[i],
                     layoutWidth = rowLayoutWidths[i],
-                    functionalWidth = if (rows[i].isBottomRow && keyboard.bottomRowWidthMode.separateFunctional) {
+                    functionalWidth = if (rows[i].isBottomRow && params.mId.mSpacebarWidthBoost > 0) {
+                        minimumBottomFunctionalKeyWidth
+                    } else if (rows[i].isBottomRow && keyboard.bottomRowWidthMode.separateFunctional) {
                         maxOf(minimumBottomFunctionalKeyWidth, functionalWidth)
                     } else {
                         functionalWidth
@@ -667,8 +674,8 @@ data class LayoutEngine(
         return org.futo.inputmethod.keyboard.Key(
             code = data.code,
             label = data.label,
-            width = width - horizontalGapPx.roundToInt(),
-            height = height - verticalGapForKey.roundToInt(),
+            width = (width - horizontalGapPx.roundToInt()).coerceAtLeast(1),
+            height = (height - verticalGapForKey.roundToInt()).coerceAtLeast(1),
             iconId = data.icon,
             x = x,
             y = y,

@@ -112,6 +112,11 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_ENABLE_NUMBER_ROW = "pref_enable_number_row";
     public static final String PREF_ENABLE_ARROW_ROW = "pref_enable_arrow_row";
     public static final String PREF_ENABLE_ALT_PERIOD_KEY = "pref_enable_alt_period_key";
+    public static final String PREF_KEY_HORIZONTAL_GAP_DP = "pref_key_horizontal_gap_dp";
+    public static final String PREF_KEY_VERTICAL_GAP_DP = "pref_key_vertical_gap_dp";
+    public static final String PREF_SPACEBAR_WIDTH_BOOST = "pref_spacebar_width_boost";
+    public static final String PREF_HIDE_BOTTOM_COMMA_KEY = "pref_hide_bottom_comma_key";
+    public static final String PREF_HIDE_BOTTOM_PERIOD_KEY = "pref_hide_bottom_period_key";
     public static final String PREF_USE_DICT_KEY_BOOSTING = "pref_use_dict_key_boosting";
 
     private static final String PREF_LAST_USED_PERSONALIZATION_TOKEN =
