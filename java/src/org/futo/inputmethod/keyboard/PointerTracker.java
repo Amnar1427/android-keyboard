@@ -1370,7 +1370,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             return longpressTimeout * MULTIPLIER_FOR_LONG_PRESS_TIMEOUT_IN_SLIDING_INPUT;
         }
 
-        if (code == Constants.CODE_SPACE) {
+        if (code == Constants.CODE_SPACE && !SpacebarPopupHelper.isSpacebarPopupKey(code)) {
             return longpressTimeout * 2;
         }
         return longpressTimeout;
