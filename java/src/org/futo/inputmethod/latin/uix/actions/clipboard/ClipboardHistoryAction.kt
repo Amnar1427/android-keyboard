@@ -467,6 +467,20 @@ class ClipboardHistoryManager(val context: Context, val coroutineScope: Lifecycl
 
     companion object {
         val onClipboardImportedFlow = MutableSharedFlow<File>()
+
+        @Volatile
+        var latestTextSnippets: List<String> = emptyList()
+            private set
+    }
+
+    private fun publishLatestTextSnippets() {
+        latestTextSnippets = runCatching {
+            clipboardHistory
+                .asReversed()
+                .mapNotNull { it.text?.takeIf { t -> t.isNotBlank() } }
+                .distinct()
+                .take(16)
+        }.getOrDefault(emptyList())
     }
 
     private val clipboardManager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -743,6 +757,7 @@ class ClipboardHistoryManager(val context: Context, val coroutineScope: Lifecycl
                 it.delete()
             }
         }
+        publishLatestTextSnippets()
     }
 
     private fun migrateLegacyClipboardBak() {
@@ -754,6 +769,7 @@ class ClipboardHistoryManager(val context: Context, val coroutineScope: Lifecycl
     var saveClipboardLoadJob: Job? = null
     var lastClipboardWritten: List<ClipboardEntry>? = null
     internal fun saveClipboard(): Job? {
+        publishLatestTextSnippets()
         if(!context.isDirectBootUnlocked) return null
         if(!clipboardLoaded) {
             if(saveClipboardLoadJob?.isActive == true) return null
@@ -921,6 +937,7 @@ ${if(clipboardFileSwap.exists()) { clipboardFileSwap.readText() } else { "File d
             }
 
             clipboardLoaded = true
+            publishLatestTextSnippets()
             clipboardIOFailureReason = ""
             clipboardIOFailure.value = false
         } catch (e: Exception) {

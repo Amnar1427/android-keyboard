@@ -38,7 +38,7 @@ import org.futo.inputmethod.latin.R;
 import org.futo.inputmethod.latin.common.Constants;
 import org.futo.inputmethod.latin.common.CoordinateUtils;
 import org.futo.inputmethod.latin.uix.theme.KeyDrawingConfiguration;
-import org.futo.inputmethod.v2keyboard.RecentEmojiPopupHelper;
+import org.futo.inputmethod.v2keyboard.SpacebarPopupHelper;
 
 /**
  * A view that renders a virtual {@link MoreKeysKeyboard}. It handles rendering of keys and
@@ -237,7 +237,7 @@ public class MoreKeysKeyboardView extends KeyboardView implements MoreKeysPanel 
             final String outputText = key.getOutputText();
             mListener.onTextInput(outputText);
             if (wasRecentEmojiPopup) {
-                RecentEmojiPopupHelper.recordRecentEmojiFromPopup(getContext(), outputText);
+                SpacebarPopupHelper.recordRecentEmojiFromPopup(getContext(), outputText);
             }
         } else if (code != Constants.CODE_UNSPECIFIED) {
             if (getKeyboard().hasProximityCharsCorrection(code)) {

@@ -623,8 +623,12 @@ val LongPressMenu = UserSettingsMenu(
             )
 
             val modes = mapOf(
+                Settings.SPACEBAR_MODE_RECENT_EMOJIS to stringResource(R.string.spacebar_hold_mode_recent_emojis),
+                Settings.SPACEBAR_MODE_RECENT_CLIPBOARD to stringResource(R.string.spacebar_hold_mode_recent_clipboard),
+                Settings.SPACEBAR_MODE_QUICK_ACTIONS to stringResource(R.string.spacebar_hold_mode_quick_actions),
                 Settings.SPACEBAR_MODE_CURSOR to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_cursor),
                 Settings.SPACEBAR_MODE_LANGUAGE to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_language),
+                Settings.SPACEBAR_MODE_OFF to stringResource(R.string.spacebar_hold_mode_off),
             )
 
             DropDownPickerSettingItem(
@@ -854,23 +858,44 @@ val LayoutAndSpacingMenu = UserSettingsMenu(
                 steps = 7
             )
         },
-        userSettingToggleSharedPrefs(
-            title = R.string.globe_longpress_recent_emojis_title,
-            subtitle = R.string.globe_longpress_recent_emojis_subtitle,
-            key = Settings.PREF_GLOBE_LONGPRESS_RECENT_EMOJIS,
-            default = { true },
-        ),
+        UserSetting(name = R.string.morekey_settings_spacebar_hold_shortcut) {
+            val setting = useSharedPrefsInt(
+                key = Settings.PREF_SPACEBAR_HOLD_MODE,
+                default = remember { Settings.getInstance().current?.mSpacebarHoldMode ?: Settings.SPACEBAR_MODE_RECENT_EMOJIS }
+            )
+
+            val modes = mapOf(
+                Settings.SPACEBAR_MODE_RECENT_EMOJIS to stringResource(R.string.spacebar_hold_mode_recent_emojis),
+                Settings.SPACEBAR_MODE_RECENT_CLIPBOARD to stringResource(R.string.spacebar_hold_mode_recent_clipboard),
+                Settings.SPACEBAR_MODE_QUICK_ACTIONS to stringResource(R.string.spacebar_hold_mode_quick_actions),
+                Settings.SPACEBAR_MODE_CURSOR to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_cursor),
+                Settings.SPACEBAR_MODE_LANGUAGE to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_language),
+                Settings.SPACEBAR_MODE_OFF to stringResource(R.string.spacebar_hold_mode_off),
+            )
+
+            DropDownPickerSettingItem(
+                label = stringResource(R.string.morekey_settings_spacebar_hold_shortcut),
+                options = modes.keys.toList(),
+                selection = setting.value,
+                onSet = { setting.setValue(it) },
+                getDisplayName = { modes[it] ?: "?" },
+            )
+        },
         UserSetting(
-            name = R.string.globe_longpress_emoji_count_title,
-            subtitle = R.string.globe_longpress_emoji_count_subtitle,
+            name = R.string.spacebar_popup_item_count_title,
+            subtitle = R.string.spacebar_popup_item_count_subtitle,
             visibilityCheck = {
-                useSharedPrefsBool(Settings.PREF_GLOBE_LONGPRESS_RECENT_EMOJIS, true).value
+                val mode = useSharedPrefsInt(
+                    key = Settings.PREF_SPACEBAR_HOLD_MODE,
+                    default = Settings.SPACEBAR_MODE_RECENT_EMOJIS
+                ).value
+                mode == Settings.SPACEBAR_MODE_RECENT_EMOJIS || mode == Settings.SPACEBAR_MODE_RECENT_CLIPBOARD
             }
         ) {
             SettingSliderSharedPrefsInt(
-                title = stringResource(R.string.globe_longpress_emoji_count_title),
-                subtitle = stringResource(R.string.globe_longpress_emoji_count_subtitle),
-                key = Settings.PREF_GLOBE_LONGPRESS_EMOJI_COUNT,
+                title = stringResource(R.string.spacebar_popup_item_count_title),
+                subtitle = stringResource(R.string.spacebar_popup_item_count_subtitle),
+                key = Settings.PREF_SPACEBAR_POPUP_ITEM_COUNT,
                 default = 10,
                 range = 3.0f..20.0f,
                 hardRange = 3.0f..20.0f,

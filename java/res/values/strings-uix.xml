@@ -768,9 +768,11 @@ Default is %1$s</string>
     <string name="bottom_row_item_undo">Undo</string>
     <string name="bottom_row_item_settings">Settings</string>
 
-    <!-- Custom fork: Long-press globe key recent emojis popup -->
-    <string name="globe_longpress_recent_emojis_title">Long-press Language key for recent emojis</string>
-    <string name="globe_longpress_recent_emojis_subtitle">Hold the globe key and slide to pick a recent emoji or open the full emoji panel</string>
-    <string name="globe_longpress_emoji_count_title">Recent emojis in quick popup</string>
-    <string name="globe_longpress_emoji_count_subtitle">Number of recent emojis shown when holding the Language key</string>
+    <!-- Custom fork: Spacebar long-press quick popup -->
+    <string name="spacebar_hold_mode_recent_emojis">Recent emojis popup</string>
+    <string name="spacebar_hold_mode_recent_clipboard">Recent clipboard popup</string>
+    <string name="spacebar_hold_mode_quick_actions">Quick tools popup</string>
+    <string name="spacebar_hold_mode_off">Off</string>
+    <string name="spacebar_popup_item_count_title">Items in spacebar popup</string>
+    <string name="spacebar_popup_item_count_subtitle">Number of recent emojis (3–20) or clipboard clips (up to 8) shown when holding Spacebar</string>
 </resources>

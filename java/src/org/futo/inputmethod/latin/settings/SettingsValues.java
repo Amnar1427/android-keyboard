@@ -111,8 +111,7 @@ public class SettingsValues {
     public final boolean mCustomBottomRowEnabled;
     public final String mBottomRowLeftKeys;
     public final String mBottomRowRightKeys;
-    public final boolean mGlobeLongPressRecentEmojis;
-    public final int mGlobeLongPressEmojiCount;
+    public final int mSpacebarPopupItemCount;
     public final boolean mUseDictionaryKeyBoosting;
     public final int mScreenMetrics;
 
@@ -203,8 +202,7 @@ public class SettingsValues {
         mCustomBottomRowEnabled = prefs.getBoolean(Settings.PREF_BOTTOM_ROW_CUSTOM_ENABLED, false);
         mBottomRowLeftKeys = prefs.getString(Settings.PREF_BOTTOM_ROW_LEFT_KEYS, BottomRowCustomizationKt.DEFAULT_BOTTOM_ROW_LEFT_KEYS);
         mBottomRowRightKeys = prefs.getString(Settings.PREF_BOTTOM_ROW_RIGHT_KEYS, BottomRowCustomizationKt.DEFAULT_BOTTOM_ROW_RIGHT_KEYS);
-        mGlobeLongPressRecentEmojis = prefs.getBoolean(Settings.PREF_GLOBE_LONGPRESS_RECENT_EMOJIS, true);
-        mGlobeLongPressEmojiCount = prefs.getInt(Settings.PREF_GLOBE_LONGPRESS_EMOJI_COUNT, 10);
+        mSpacebarPopupItemCount = prefs.getInt(Settings.PREF_SPACEBAR_POPUP_ITEM_COUNT, 10);
         mUseDictionaryKeyBoosting = prefs.getBoolean(Settings.PREF_USE_DICT_KEY_BOOSTING, true);
         mUseContactsDict = prefs.getBoolean(Settings.PREF_KEY_USE_CONTACTS_DICT, true);
         mUsePersonalizedDicts = prefs.getBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, true);
@@ -230,7 +228,7 @@ public class SettingsValues {
         mSpacebarSwipeMode = prefs.getInt(Settings.PREF_SPACEBAR_SWIPE_MODE,
                 legacySpacebarMode == Settings.SPACEBAR_MODE_SWIPE_LANGUAGE_LEGACY ? Settings.SPACEBAR_MODE_LANGUAGE : Settings.SPACEBAR_MODE_CURSOR);
         mSpacebarHoldMode = prefs.getInt(Settings.PREF_SPACEBAR_HOLD_MODE,
-                legacySpacebarMode == Settings.SPACEBAR_MODE_SWIPE_CURSOR_LEGACY ? Settings.SPACEBAR_MODE_LANGUAGE : Settings.SPACEBAR_MODE_CURSOR);
+                legacySpacebarMode == Settings.SPACEBAR_MODE_SWIPE_CURSOR_LEGACY ? Settings.SPACEBAR_MODE_RECENT_EMOJIS : Settings.SPACEBAR_MODE_CURSOR);
 
         mBackspaceMode = prefs.getInt(Settings.PREF_BACKSPACE_MODE, Settings.BACKSPACE_MODE_CHARACTERS);
         mBackspaceModeHold = prefs.getInt(Settings.PREF_BACKSPACE_MODE_HOLD, mBackspaceMode);

@@ -120,8 +120,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_BOTTOM_ROW_CUSTOM_ENABLED = "pref_bottom_row_custom_enabled";
     public static final String PREF_BOTTOM_ROW_LEFT_KEYS = "pref_bottom_row_left_keys";
     public static final String PREF_BOTTOM_ROW_RIGHT_KEYS = "pref_bottom_row_right_keys";
-    public static final String PREF_GLOBE_LONGPRESS_RECENT_EMOJIS = "pref_globe_longpress_recent_emojis";
-    public static final String PREF_GLOBE_LONGPRESS_EMOJI_COUNT = "pref_globe_longpress_emoji_count";
+    public static final String PREF_SPACEBAR_POPUP_ITEM_COUNT = "pref_spacebar_popup_item_count";
     public static final String PREF_USE_DICT_KEY_BOOSTING = "pref_use_dict_key_boosting";
 
     private static final String PREF_LAST_USED_PERSONALIZATION_TOKEN =
@@ -146,6 +145,9 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final int SPACEBAR_MODE_OFF = 0;
     public static final int SPACEBAR_MODE_CURSOR = 1;
     public static final int SPACEBAR_MODE_LANGUAGE = 2;
+    public static final int SPACEBAR_MODE_RECENT_EMOJIS = 3;
+    public static final int SPACEBAR_MODE_RECENT_CLIPBOARD = 4;
+    public static final int SPACEBAR_MODE_QUICK_ACTIONS = 5;
 
     public static final String PREF_BACKSPACE_MODE_HOLD = "pref_backspace_mode_hold";
     public static final String PREF_BACKSPACE_MODE = "pref_backspace_mode";

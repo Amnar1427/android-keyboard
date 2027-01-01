@@ -43,7 +43,7 @@ import org.futo.inputmethod.latin.common.InputPointers;
 import org.futo.inputmethod.latin.define.DebugFlags;
 import org.futo.inputmethod.latin.settings.Settings;
 import org.futo.inputmethod.latin.settings.SettingsValues;
-import org.futo.inputmethod.v2keyboard.RecentEmojiPopupHelper;
+import org.futo.inputmethod.v2keyboard.SpacebarPopupHelper;
 import org.futo.inputmethod.latin.utils.ResourceUtils;
 import org.futo.inputmethod.v2keyboard.Direction;
 
@@ -1234,35 +1234,37 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
         final int code = key.getCode();
         if (code == Constants.CODE_SPACE || code == Constants.CODE_LANGUAGE_SWITCH) {
-            int spacebarMode = Settings.getInstance().getCurrent().mSpacebarHoldMode;
-            if(spacebarMode == Settings.SPACEBAR_MODE_CURSOR) {
-                mSpacebarLongPressed = true;
-                mStartX = mLastX;
-                mStartY = mLastY;
-                sListener.onMovingCursorLockEvent(true);
-                return;
-            }else if(spacebarMode == Settings.SPACEBAR_MODE_OFF) {
-                return;
-            }
+            if (SpacebarPopupHelper.isSpacebarPopupKey(code)) {
+                // Fall through to show dynamic spacebar quick popup (MoreKeysKeyboard)
+            } else {
+                int spacebarMode = Settings.getInstance().getCurrent().mSpacebarHoldMode;
+                if(spacebarMode == Settings.SPACEBAR_MODE_CURSOR) {
+                    mSpacebarLongPressed = true;
+                    mStartX = mLastX;
+                    mStartY = mLastY;
+                    sListener.onMovingCursorLockEvent(true);
+                    return;
+                }else if(spacebarMode == Settings.SPACEBAR_MODE_OFF) {
+                    return;
+                }
 
-            // Long pressing the space key invokes IME switcher dialog.
-            if (sListener.onCustomRequest(Constants.CUSTOM_CODE_SHOW_INPUT_METHOD_PICKER)) {
-                cancelKeyTracking();
-                sListener.onReleaseKey(code, false /* withSliding */);
-                return;
+                // Long pressing the space key invokes IME switcher dialog.
+                if (sListener.onCustomRequest(Constants.CUSTOM_CODE_SHOW_INPUT_METHOD_PICKER)) {
+                    cancelKeyTracking();
+                    sListener.onReleaseKey(code, false /* withSliding */);
+                    return;
+                }
             }
         }
 
         if (code >= Constants.CODE_ACTION_0 && code <= Constants.CODE_ACTION_MAX) {
-            if (!RecentEmojiPopupHelper.isGlobeRecentEmojiKey(code)) {
-                cancelKeyTracking();
-                sListener.onCodeInput(
-                        code - Constants.CODE_ACTION_0 + Constants.CODE_ALT_ACTION_0,
-                        Constants.NOT_A_COORDINATE,
-                        Constants.NOT_A_COORDINATE,
-                        false /* isKeyRepeat */);
-                return;
-            }
+            cancelKeyTracking();
+            sListener.onCodeInput(
+                    code - Constants.CODE_ACTION_0 + Constants.CODE_ALT_ACTION_0,
+                    Constants.NOT_A_COORDINATE,
+                    Constants.NOT_A_COORDINATE,
+                    false /* isKeyRepeat */);
+            return;
         }
 
         setReleasedKeyGraphics(key, false /* withAnimation */);

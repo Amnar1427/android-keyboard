@@ -53,7 +53,7 @@ import org.futo.inputmethod.keyboard.internal.SlidingKeyInputDrawingPreview;
 import org.futo.inputmethod.keyboard.internal.TimerHandler;
 import org.futo.inputmethod.latin.AudioAndHapticFeedbackManager;
 import org.futo.inputmethod.latin.Subtypes;
-import org.futo.inputmethod.v2keyboard.RecentEmojiPopupHelper;
+import org.futo.inputmethod.v2keyboard.SpacebarPopupHelper;
 import org.futo.inputmethod.latin.uix.DynamicThemeProvider;
 import org.futo.inputmethod.latin.R;
 import org.futo.inputmethod.latin.SuggestedWords;
@@ -605,15 +605,15 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     @Nullable
     public MoreKeysPanel showMoreKeysKeyboard(@Nonnull final Key key,
             @Nonnull final PointerTracker tracker) {
-        final boolean isRecentEmojiPopup = RecentEmojiPopupHelper.isGlobeRecentEmojiKey(key.getCode());
-        final Key effectiveKey = isRecentEmojiPopup
-                ? RecentEmojiPopupHelper.buildRecentEmojiParentKey(getContext(), key)
+        final boolean isSpacebarPopup = SpacebarPopupHelper.isSpacebarPopupKey(key.getCode());
+        final Key effectiveKey = isSpacebarPopup
+                ? SpacebarPopupHelper.buildSpacebarPopupParentKey(getContext(), key)
                 : key;
         final List<MoreKeySpec> moreKeys = effectiveKey.getMoreKeys();
         if (moreKeys.isEmpty()) {
             return null;
         }
-        Keyboard moreKeysKeyboard = isRecentEmojiPopup ? null : mMoreKeysKeyboardCache.get(key);
+        Keyboard moreKeysKeyboard = isSpacebarPopup ? null : mMoreKeysKeyboardCache.get(key);
         if (moreKeysKeyboard == null) {
             // {@link KeyPreviewDrawParams#mPreviewVisibleWidth} should have been set at
             // {@link KeyPreviewChoreographer#placeKeyPreview(Key,TextView,KeyboardIconsSet,KeyDrawParams,int,int[]},
@@ -628,7 +628,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
                     mKeyPreviewDrawParams.getVisibleWidth(),
                     mKeyPreviewDrawParams.getVisibleHeight(), newLabelPaint(effectiveKey));
             moreKeysKeyboard = builder.build();
-            if (!isRecentEmojiPopup) {
+            if (!isSpacebarPopup) {
                 mMoreKeysKeyboardCache.put(key, moreKeysKeyboard);
             }
         }
@@ -636,7 +636,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         final View container = mMoreKeysKeyboardContainer;
         final MoreKeysKeyboardView moreKeysKeyboardView =
                 (MoreKeysKeyboardView)container.findViewById(R.id.more_keys_keyboard_view);
-        moreKeysKeyboardView.setIsRecentEmojiPopup(isRecentEmojiPopup);
+        moreKeysKeyboardView.setIsRecentEmojiPopup(isSpacebarPopup && SpacebarPopupHelper.isSpacebarRecentEmojiMode());
         moreKeysKeyboardView.setKeyboard(moreKeysKeyboard);
         container.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
@@ -645,7 +645,10 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
 
         final int bottomPadding = mKeyPreviewChoreographer.getBottomPaddingForKey(getContext(), effectiveKey);
 
-        final int pointX = effectiveKey.getDrawX() + effectiveKey.getDrawWidth() / 2;
+        final int defaultPointX = effectiveKey.getDrawX() + effectiveKey.getDrawWidth() / 2;
+        final int pointX = isSpacebarPopup
+                ? Math.max(effectiveKey.getDrawX(), Math.min(effectiveKey.getDrawX() + effectiveKey.getDrawWidth(), CoordinateUtils.x(lastCoords)))
+                : defaultPointX;
         final int pointY = effectiveKey.getY() + effectiveKey.getHeight() - bottomPadding;
 
         moreKeysKeyboardView.showMoreKeysPanel(this, this, pointX, pointY, mKeyboardActionListener, lastCoords, effectiveKey.isFastLongPress());
