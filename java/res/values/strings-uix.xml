@@ -772,6 +772,7 @@ Default is %1$s</string>
     <string name="spacebar_hold_mode_recent_emojis">Recent emojis popup</string>
     <string name="spacebar_hold_mode_recent_clipboard">Recent clipboard popup</string>
     <string name="spacebar_hold_mode_quick_actions">Quick tools popup</string>
+    <string name="spacebar_hold_mode_switch_next_language">Switch to next language (instant)</string>
     <string name="spacebar_hold_mode_off">Off</string>
     <string name="spacebar_popup_item_count_title">Items in spacebar popup</string>
     <string name="spacebar_popup_item_count_subtitle">Number of recent emojis (3–20) or clipboard clips (up to 8) shown when holding Spacebar</string>

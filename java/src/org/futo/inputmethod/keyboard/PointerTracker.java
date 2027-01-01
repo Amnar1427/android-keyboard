@@ -1246,6 +1246,14 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                     return;
                 }else if(spacebarMode == Settings.SPACEBAR_MODE_OFF) {
                     return;
+                } else if (spacebarMode == Settings.SPACEBAR_MODE_SWITCH_NEXT_LANGUAGE) {
+                    cancelKeyTracking();
+                    final int switchCode = SpacebarPopupHelper.getSwitchLanguageActionCode();
+                    sListener.onPressKey(switchCode, 0 /* repeatCount */, true /* isSinglePointer */);
+                    sListener.onCodeInput(switchCode, Constants.NOT_A_COORDINATE,
+                            Constants.NOT_A_COORDINATE, false /* isKeyRepeat */);
+                    sListener.onReleaseKey(switchCode, false /* withSliding */);
+                    return;
                 }
 
                 // Long pressing the space key invokes IME switcher dialog.
@@ -1370,7 +1378,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             return longpressTimeout * MULTIPLIER_FOR_LONG_PRESS_TIMEOUT_IN_SLIDING_INPUT;
         }
 
-        if (code == Constants.CODE_SPACE && !SpacebarPopupHelper.isSpacebarPopupKey(code)) {
+        if (code == Constants.CODE_SPACE && !SpacebarPopupHelper.isSpacebarStandardTimeoutMode(code)) {
             return longpressTimeout * 2;
         }
         return longpressTimeout;

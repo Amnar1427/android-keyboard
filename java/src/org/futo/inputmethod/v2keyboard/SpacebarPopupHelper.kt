@@ -13,7 +13,9 @@ import org.futo.inputmethod.latin.settings.Settings
 import org.futo.inputmethod.latin.uix.DataStoreHelper
 import org.futo.inputmethod.latin.uix.EmojiTracker
 import org.futo.inputmethod.latin.uix.actions.IncognitoModeState
+import org.futo.inputmethod.latin.uix.actions.SwitchLanguageAction
 import org.futo.inputmethod.latin.uix.actions.clipboard.ClipboardHistoryManager
+import org.futo.inputmethod.latin.uix.actions.keyCode
 import org.futo.inputmethod.latin.uix.lastUsedEmoji
 import java.util.Locale
 
@@ -49,6 +51,17 @@ object SpacebarPopupHelper {
         val current = Settings.getInstance().current ?: return false
         return isSpacebarPopupMode(current.mSpacebarHoldMode)
     }
+
+    @JvmStatic
+    fun isSpacebarStandardTimeoutMode(code: Int): Boolean {
+        if (code != org.futo.inputmethod.latin.common.Constants.CODE_SPACE) return false
+        val current = Settings.getInstance().current ?: return false
+        return isSpacebarPopupMode(current.mSpacebarHoldMode) ||
+            current.mSpacebarHoldMode == Settings.SPACEBAR_MODE_SWITCH_NEXT_LANGUAGE
+    }
+
+    @JvmStatic
+    fun getSwitchLanguageActionCode(): Int = SwitchLanguageAction.keyCode
 
     @JvmStatic
     fun isSpacebarRecentEmojiMode(): Boolean {

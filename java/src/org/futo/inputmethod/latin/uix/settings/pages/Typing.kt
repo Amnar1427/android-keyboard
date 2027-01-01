@@ -628,6 +628,7 @@ val LongPressMenu = UserSettingsMenu(
                 Settings.SPACEBAR_MODE_RECENT_CLIPBOARD to stringResource(R.string.spacebar_hold_mode_recent_clipboard),
                 Settings.SPACEBAR_MODE_QUICK_ACTIONS to stringResource(R.string.spacebar_hold_mode_quick_actions),
                 Settings.SPACEBAR_MODE_CURSOR to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_cursor),
+                Settings.SPACEBAR_MODE_SWITCH_NEXT_LANGUAGE to stringResource(R.string.spacebar_hold_mode_switch_next_language),
                 Settings.SPACEBAR_MODE_LANGUAGE to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_language),
                 Settings.SPACEBAR_MODE_OFF to stringResource(R.string.spacebar_hold_mode_off),
             )
@@ -870,6 +871,7 @@ val LayoutAndSpacingMenu = UserSettingsMenu(
                 Settings.SPACEBAR_MODE_RECENT_CLIPBOARD to stringResource(R.string.spacebar_hold_mode_recent_clipboard),
                 Settings.SPACEBAR_MODE_QUICK_ACTIONS to stringResource(R.string.spacebar_hold_mode_quick_actions),
                 Settings.SPACEBAR_MODE_CURSOR to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_cursor),
+                Settings.SPACEBAR_MODE_SWITCH_NEXT_LANGUAGE to stringResource(R.string.spacebar_hold_mode_switch_next_language),
                 Settings.SPACEBAR_MODE_LANGUAGE to stringResource(R.string.morekey_settings_spacebar_hold_shortcut_language),
                 Settings.SPACEBAR_MODE_OFF to stringResource(R.string.spacebar_hold_mode_off),
             )
