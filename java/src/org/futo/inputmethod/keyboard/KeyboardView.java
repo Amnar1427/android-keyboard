@@ -134,7 +134,6 @@ public class KeyboardView extends View {
     // Opt-in key press morph animation state (disabled by default)
     private final KeyMorphAnimator mKeyMorphAnimator = new KeyMorphAnimator();
     private final ArrayList<Key> mMorphInvalidatedKeys = new ArrayList<>();
-    private boolean mKeyMorphingEnabled = false;
     private long mFrameTimeNanos = 0L;
 
     public KeyboardView(final Context context, final AttributeSet attrs) {
@@ -190,18 +189,18 @@ public class KeyboardView extends View {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             setForceDarkAllowed(false);
         }
-        mKeyMorphingEnabled = KeyMorphAnimator.isEnabledBlocking(context);
+        KeyMorphAnimator.refreshSettings(context);
     }
 
     protected void onKeyMorphPressed(@Nullable final Key key) {
-        if (key == null || !mKeyMorphingEnabled || !ValueAnimator.areAnimatorsEnabled()) {
+        if (key == null || !KeyMorphAnimator.isEnabled() || !ValueAnimator.areAnimatorsEnabled()) {
             return;
         }
         mKeyMorphAnimator.onKeyPressed(key, System.nanoTime());
     }
 
     protected void onKeyMorphReleased(@Nullable final Key key) {
-        if (key == null || !mKeyMorphingEnabled || !ValueAnimator.areAnimatorsEnabled()) {
+        if (key == null || !KeyMorphAnimator.isEnabled() || !ValueAnimator.areAnimatorsEnabled()) {
             return;
         }
         mKeyMorphAnimator.onKeyReleased(key, System.nanoTime());
@@ -273,7 +272,7 @@ public class KeyboardView extends View {
     public void setKeyboard(@Nonnull final Keyboard keyboard) {
         mKeyboard = keyboard;
         mKeyMorphAnimator.clear();
-        mKeyMorphingEnabled = KeyMorphAnimator.isEnabledBlocking(getContext());
+        KeyMorphAnimator.refreshSettings(getContext());
         final int keyHeight = keyboard.mMostCommonKeyHeight - keyboard.mVerticalGap;
         final int keyWidth = keyboard.mMostCommonKeyWidth;
 
@@ -419,7 +418,7 @@ public class KeyboardView extends View {
         mInvalidatedKeys.clear();
         mInvalidateAllKeys = false;
 
-        if (mKeyMorphingEnabled && ValueAnimator.areAnimatorsEnabled()
+        if (KeyMorphAnimator.isEnabled() && ValueAnimator.areAnimatorsEnabled()
                 && mKeyMorphAnimator.hasActiveAnimations(mFrameTimeNanos)) {
             if (!isHardwareAccelerated) {
                 mKeyMorphAnimator.collectAnimatingKeys(mMorphInvalidatedKeys);
@@ -477,7 +476,7 @@ public class KeyboardView extends View {
         if (kdc == null) return;
 
         final Rect drawOffsetAndSize = getKeyDrawOffsetAndSize(key, kdc);
-        final float morph = (mKeyMorphingEnabled && ValueAnimator.areAnimatorsEnabled())
+        final float morph = (KeyMorphAnimator.isEnabled() && ValueAnimator.areAnimatorsEnabled())
                 ? mKeyMorphAnimator.getProgress(key, mFrameTimeNanos)
                 : 0.0f;
 

@@ -79,6 +79,7 @@ import org.futo.inputmethod.custom.autocorrect.FastLearnedWordsJsonSetting
 import org.futo.inputmethod.custom.autocorrect.FastUndoLearnEnabledSetting
 import org.futo.inputmethod.custom.autocorrect.FastUndoLearner
 import org.futo.inputmethod.custom.locale.AppLanguageManager
+import org.futo.inputmethod.custom.motion.KeyMorphAnimator
 import org.futo.inputmethod.custom.motion.KeyMorphingEnabledSetting
 import org.futo.inputmethod.custom.profiles.PerAppProfilesManager
 import org.futo.inputmethod.custom.typography.KeyFontFamilySetting
@@ -429,6 +430,7 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
         FastUndoLearner.init(this)
         AutocorrectPolicy.refreshSettings(this)
         AdaptiveHitboxEngine.refreshSettings(this)
+        KeyMorphAnimator.refreshSettings(this)
 
         scheduleUpdateCheckingJob(this)
         launchJob { uixManager.showUpdateNoticeIfNeeded() }
@@ -457,6 +459,7 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
                     getSettingFlow(KeyFontWeightSetting)
                 )
             ) { _ -> Unit }.collect {
+                KeyMorphAnimator.refreshSettings(this@LatinIME)
                 drawableProvider?.let { provider ->
                     if (provider is BasicThemeProvider) {
                         activeThemeOption?.obtainColors?.let { f ->

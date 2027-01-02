@@ -960,10 +960,12 @@ fun<T> DropDownPickerSettingItem(
     onSet: (T) -> Unit,
     getDisplayName: (T) -> String,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     icon: @Composable (() -> Unit)? = null,
 ) {
     SettingItem(
         title = label,
+        subtitle = subtitle,
         icon = icon,
         subcontent = {
             DropDownPicker(options, selection, onSet, getDisplayName)

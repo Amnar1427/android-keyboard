@@ -34,6 +34,13 @@ val HelpMenu = UserSettingsMenu(
     title = R.string.help_menu_title,
     navPath = "help", registerNavPath = true,
     settings = listOf(
+        userSettingNavigationItem(
+            title = R.string.custom_guide_title,
+            subtitle = R.string.custom_guide_subtitle,
+            style = NavigationItemStyle.Misc,
+            navigateTo = "featuresGuide",
+            icon = R.drawable.book
+        ),
         UserSetting(
             name = R.string.help_menu_version_name
         ) {

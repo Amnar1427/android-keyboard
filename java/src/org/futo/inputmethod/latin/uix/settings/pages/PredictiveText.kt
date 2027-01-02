@@ -1,11 +1,17 @@
 package org.futo.inputmethod.latin.uix.settings.pages
 
 import android.content.Intent
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.painterResource
@@ -112,8 +118,14 @@ val PredictiveTextMenu = UserSettingsMenu(
             val suggestOnly = stringResource(R.string.custom_autocorrect_mode_suggest_only)
             val dialectSafe = stringResource(R.string.custom_autocorrect_mode_dialect_safe)
             val standard = stringResource(R.string.custom_autocorrect_mode_standard)
+            val activeSubtitle = when (AutocorrectMode.fromId(mode.value)) {
+                AutocorrectMode.SUGGEST_ONLY -> stringResource(R.string.custom_autocorrect_mode_desc_suggest_only)
+                AutocorrectMode.DIALECT_SAFE -> stringResource(R.string.custom_autocorrect_mode_desc_dialect_safe)
+                AutocorrectMode.STANDARD -> stringResource(R.string.custom_autocorrect_mode_desc_standard)
+            }
             DropDownPickerSettingItem(
                 label = stringResource(R.string.custom_autocorrect_mode_title),
+                subtitle = activeSubtitle,
                 options = listOf(
                     AutocorrectMode.SUGGEST_ONLY.id,
                     AutocorrectMode.DIALECT_SAFE.id,
@@ -141,22 +153,48 @@ val PredictiveTextMenu = UserSettingsMenu(
             name = R.string.custom_fast_learned_reset_title,
             visibilityCheck = {
                 val raw = useDataStoreValue(FastLearnedWordsJsonSetting)
-                raw.isNotBlank() && raw.trim() != "[]"
+                FastUndoLearner.countPersistedWords(raw) > 0
             }
         ) {
             val context = LocalContext.current
             val scope = rememberCoroutineScope()
             val raw = useDataStoreValue(FastLearnedWordsJsonSetting)
-            val count = remember(raw) { FastUndoLearner.getLearnedWordCount() }
+            val count = remember(raw) { FastUndoLearner.countPersistedWords(raw) }
+            var showClearDialog by remember { mutableStateOf(false) }
+
             SettingItem(
                 title = stringResource(R.string.custom_fast_learned_reset_title),
                 subtitle = stringResource(R.string.custom_fast_learned_count_subtitle, count),
-                onClick = {
-                    scope.launch {
-                        FastUndoLearner.clearLearnedWords(context)
-                    }
-                }
+                onClick = { showClearDialog = true }
             ) {}
+
+            if (showClearDialog) {
+                AlertDialog(
+                    onDismissRequest = { showClearDialog = false },
+                    title = { Text(stringResource(R.string.custom_fast_learned_reset_confirm_title)) },
+                    text = { Text(stringResource(R.string.custom_fast_learned_reset_confirm_body, count)) },
+                    dismissButton = {
+                        TextButton(onClick = { showClearDialog = false }) {
+                            Text(stringResource(R.string.per_app_profiles_cancel))
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showClearDialog = false
+                                scope.launch {
+                                    FastUndoLearner.clearLearnedWords(context)
+                                }
+                            }
+                        ) {
+                            Text(
+                                stringResource(R.string.custom_fast_learned_reset_confirm_action),
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                )
+            }
         },
 
         userSettingToggleSharedPrefs(
@@ -170,7 +208,9 @@ val PredictiveTextMenu = UserSettingsMenu(
             title = R.string.custom_adaptive_hitbox_title,
             subtitle = R.string.custom_adaptive_hitbox_subtitle,
             setting = AdaptiveHitboxEnabledSetting
-        ),
+        ).copy(visibilityCheck = {
+            useSharedPrefsBool(Settings.PREF_USE_DICT_KEY_BOOSTING, true).value
+        }),
 
         UserSetting(
             name = R.string.custom_adaptive_hitbox_strength_title,
@@ -183,8 +223,14 @@ val PredictiveTextMenu = UserSettingsMenu(
             val subtle = stringResource(R.string.custom_adaptive_hitbox_subtle)
             val balanced = stringResource(R.string.custom_adaptive_hitbox_balanced)
             val strong = stringResource(R.string.custom_adaptive_hitbox_strong)
+            val strengthSubtitle = when (strength.value) {
+                0 -> stringResource(R.string.custom_adaptive_hitbox_desc_subtle)
+                2 -> stringResource(R.string.custom_adaptive_hitbox_desc_strong)
+                else -> stringResource(R.string.custom_adaptive_hitbox_desc_balanced)
+            }
             DropDownPickerSettingItem(
                 label = stringResource(R.string.custom_adaptive_hitbox_strength_title),
+                subtitle = strengthSubtitle,
                 options = listOf(0, 1, 2),
                 selection = strength.value,
                 onSet = { strength.setValue(it) },

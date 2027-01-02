@@ -25,8 +25,10 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -197,29 +199,25 @@ fun PerAppProfilesScreen(navController: NavHostController) {
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Add App Manually pill button
-        Row(
+        // Add App Manually button (outlined style matching upstream FUTO settings)
+        OutlinedButton(
+            onClick = { showAddManualDialog = true },
+            shape = RoundedCornerShape(12.dp),
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.Start
+                .padding(horizontal = 16.dp, vertical = 2.dp)
         ) {
-            Button(
-                onClick = { showAddManualDialog = true },
-                shape = RoundedCornerShape(24.dp),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.per_app_profiles_add_manual),
-                    style = Typography.Body.MediumMl
-                )
-            }
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.per_app_profiles_add_manual),
+                style = Typography.Body.MediumMl
+            )
         }
 
         // Recently Used Apps section
@@ -749,14 +747,14 @@ private fun AddManualAppDialog(
                     value = packageName,
                     onValueChange = { packageName = it },
                     singleLine = true,
-                    placeholder = { Text("com.example.app") },
+                    placeholder = { Text(stringResource(R.string.per_app_profiles_package_placeholder)) },
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = optionalLabel,
                     onValueChange = { optionalLabel = it },
                     singleLine = true,
-                    placeholder = { Text("Label (optional)") },
+                    placeholder = { Text(stringResource(R.string.per_app_profiles_label_placeholder)) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }

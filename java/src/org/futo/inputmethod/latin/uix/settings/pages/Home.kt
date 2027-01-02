@@ -156,6 +156,14 @@ val HomeScreenLite = UserSettingsMenu(
         //}
 
         userSettingNavigationItem(
+            title = R.string.custom_guide_title,
+            subtitle = R.string.custom_guide_subtitle,
+            style = NavigationItemStyle.HomeSecondary,
+            navigateTo = "featuresGuide",
+            icon = R.drawable.book
+        ),
+
+        userSettingNavigationItem(
             title = R.string.help_menu_title,
             style = NavigationItemStyle.HomeSecondary,
             navigateTo = "help",

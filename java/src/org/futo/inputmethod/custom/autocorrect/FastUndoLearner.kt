@@ -220,10 +220,20 @@ object FastUndoLearner {
     }
 
     /**
-     * Returns the number of currently protected learned words.
+     * Returns the number of currently protected learned words in memory.
      */
     @JvmStatic
     fun getLearnedWordCount(): Int = protectedWords.size
+
+    /**
+     * Safely counts the persisted words directly from [rawJson] so Settings UI shows the
+     * accurate count even before [LatinIME.onCreate] initializes the in-memory cache.
+     */
+    @JvmStatic
+    fun countPersistedWords(rawJson: String?): Int {
+        if (rawJson.isNullOrBlank()) return 0
+        return parseWords(rawJson).size
+    }
 
     /**
      * Clears all learned words from memory, resets session frequency tracking,

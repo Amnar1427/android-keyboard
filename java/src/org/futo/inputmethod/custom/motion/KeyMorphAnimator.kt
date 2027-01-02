@@ -29,15 +29,36 @@ class KeyMorphAnimator {
         private const val PRESS_DURATION_NANOS = 50_000_000L // 50ms crisp ease-out cubic
         private const val RELEASE_DURATION_NANOS = 135_000_000L // 135ms smooth ease-out settle
 
+        @Volatile
+        private var cachedEnabled: Boolean = false
+
+        /** Returns the last refreshed morph-enabled state without blocking the UI thread. */
+        @JvmStatic
+        fun isEnabled(): Boolean = cachedEnabled
+
+        /** Reloads [KeyMorphingEnabledSetting] into [cachedEnabled] for instant toggle updates. */
+        @JvmStatic
+        fun refreshSettings(context: Context) {
+            cachedEnabled = try {
+                context.getSettingBlocking(KeyMorphingEnabledSetting)
+            } catch (_: Throwable) {
+                false
+            }
+        }
+
         /**
-         * Reads [KeyMorphingEnabledSetting] synchronously, defaulting to `false` if DataStore
-         * cannot be queried.
+         * Reads [KeyMorphingEnabledSetting] synchronously and updates [cachedEnabled],
+         * defaulting to `false` if DataStore cannot be queried.
          */
         @JvmStatic
-        fun isEnabledBlocking(context: Context): Boolean = try {
-            context.getSettingBlocking(KeyMorphingEnabledSetting)
-        } catch (_: Throwable) {
-            false
+        fun isEnabledBlocking(context: Context): Boolean {
+            val value = try {
+                context.getSettingBlocking(KeyMorphingEnabledSetting)
+            } catch (_: Throwable) {
+                false
+            }
+            cachedEnabled = value
+            return value
         }
     }
 

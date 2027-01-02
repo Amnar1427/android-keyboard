@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,13 +25,20 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
@@ -137,98 +146,100 @@ private fun BottomRowLivePreview(
 
         Spacer(Modifier.height(10.dp))
 
-        // Scaled live visual representation matching LayoutEngine fractions
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(44.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Mandatory ?123 key
-            Box(
+        // Always render physical keyboard preview left-to-right even in RTL UI locales.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(
                 modifier = Modifier
-                    .weight(fractions.functionalFraction.coerceAtLeast(0.05f))
-                    .height(42.dp)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .height(44.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "?123",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    softWrap = false
-                )
-            }
-
-            // Left custom keys
-            leftItems.forEach { item ->
+                // Mandatory ?123 key
                 Box(
                     modifier = Modifier
-                        .weight(fractions.sideKeyFraction.coerceAtLeast(0.04f))
+                        .weight(fractions.functionalFraction.coerceAtLeast(0.05f))
                         .height(42.dp)
                         .clip(RoundedCornerShape(9.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                     contentAlignment = Alignment.Center
                 ) {
-                    BottomRowItemGlyph(item = item, compact = true)
+                    Text(
+                        text = "?123",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false
+                    )
                 }
-            }
 
-            // Mandatory spacebar
-            Box(
-                modifier = Modifier
-                    .weight(fractions.spacebarFraction.coerceAtLeast(0.10f))
-                    .height(42.dp)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(MaterialTheme.colorScheme.surface),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = if (fractions.spacebarFraction >= 0.30f) {
-                        stringResource(R.string.bottom_row_space_preview, spacePct)
-                    } else {
-                        "$spacePct%"
-                    },
-                    fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Clip
-                )
-            }
+                // Left custom keys
+                leftItems.forEach { item ->
+                    Box(
+                        modifier = Modifier
+                            .weight(fractions.sideKeyFraction.coerceAtLeast(0.04f))
+                            .height(42.dp)
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        BottomRowItemGlyph(item = item, compact = true)
+                    }
+                }
 
-            // Right custom keys
-            rightItems.forEach { item ->
+                // Mandatory spacebar
                 Box(
                     modifier = Modifier
-                        .weight(fractions.sideKeyFraction.coerceAtLeast(0.04f))
+                        .weight(fractions.spacebarFraction.coerceAtLeast(0.10f))
                         .height(42.dp)
                         .clip(RoundedCornerShape(9.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                        .background(MaterialTheme.colorScheme.surface),
                     contentAlignment = Alignment.Center
                 ) {
-                    BottomRowItemGlyph(item = item, compact = true)
+                    Text(
+                        text = if (fractions.spacebarFraction >= 0.30f) {
+                            stringResource(R.string.bottom_row_space_preview, spacePct)
+                        } else {
+                            "$spacePct%"
+                        },
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Clip
+                    )
                 }
-            }
 
-            // Mandatory Enter key
-            Box(
-                modifier = Modifier
-                    .weight(fractions.functionalFraction.coerceAtLeast(0.05f))
-                    .height(42.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.sym_keyboard_return_lxx_light),
-                    contentDescription = "Enter",
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onPrimary
-                )
+                // Right custom keys
+                rightItems.forEach { item ->
+                    Box(
+                        modifier = Modifier
+                            .weight(fractions.sideKeyFraction.coerceAtLeast(0.04f))
+                            .height(42.dp)
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        BottomRowItemGlyph(item = item, compact = true)
+                    }
+                }
+
+                // Mandatory Enter key
+                Box(
+                    modifier = Modifier
+                        .weight(fractions.functionalFraction.coerceAtLeast(0.05f))
+                        .height(42.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.sym_keyboard_return_lxx_light),
+                        contentDescription = stringResource(R.string.bottom_row_enter_key),
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
             }
         }
 
@@ -283,32 +294,37 @@ private fun AssignedKeyRow(
                 overflow = TextOverflow.Ellipsis
             )
 
-            IconButton(
-                onClick = onMoveEarlier,
-                enabled = index > 0,
-                modifier = Modifier.size(34.dp)
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.chevron_left),
-                    contentDescription = stringResource(R.string.bottom_row_move_earlier),
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-            IconButton(
-                onClick = onMoveLater,
-                enabled = index < size - 1,
-                modifier = Modifier.size(34.dp)
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.chevron_right),
-                    contentDescription = stringResource(R.string.bottom_row_move_later),
-                    modifier = Modifier.size(18.dp)
-                )
+            // Keep left/right move arrows aligned with physical LTR keyboard order.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = onMoveEarlier,
+                        enabled = index > 0,
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.chevron_left),
+                            contentDescription = stringResource(R.string.bottom_row_move_earlier),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    IconButton(
+                        onClick = onMoveLater,
+                        enabled = index < size - 1,
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.chevron_right),
+                            contentDescription = stringResource(R.string.bottom_row_move_later),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
             }
             TextButton(
                 onClick = onSwapSide,
                 contentPadding = ButtonDefaults.TextButtonContentPadding,
-                modifier = Modifier.height(34.dp)
+                modifier = Modifier.heightIn(min = 44.dp)
             ) {
                 Text(
                     text = if (isLeft) stringResource(R.string.bottom_row_to_right)
@@ -319,12 +335,12 @@ private fun AssignedKeyRow(
             }
             IconButton(
                 onClick = onRemove,
-                modifier = Modifier.size(34.dp)
+                modifier = Modifier.size(44.dp)
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.close),
                     contentDescription = stringResource(R.string.bottom_row_remove),
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.error
                 )
             }
@@ -344,6 +360,7 @@ fun BottomRowEditorSection() {
     val canAddMore = totalCustom < MAX_BOTTOM_ROW_CUSTOM_KEYS
     val assignedSet = (leftItems + rightItems).toSet()
     val availableItems = BottomRowItem.entries.filter { it !in assignedSet }
+    var showResetDialog by remember { mutableStateOf(false) }
 
     fun saveSides(newLeft: List<BottomRowItem>, newRight: List<BottomRowItem>, autoEnable: Boolean = true) {
         leftPref.setValue(serializeBottomRowItems(newLeft))
@@ -354,6 +371,8 @@ fun BottomRowEditorSection() {
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
+        Tip(stringResource(R.string.bottom_row_vs_actions_tip))
+
         SettingToggleRaw(
             title = stringResource(R.string.bottom_row_custom_enable),
             subtitle = stringResource(R.string.bottom_row_custom_enable_subtitle),
@@ -511,14 +530,14 @@ fun BottomRowEditorSection() {
                     TextButton(
                         onClick = { saveSides(leftItems + item, rightItems) },
                         enabled = canAddMore,
-                        modifier = Modifier.height(34.dp)
+                        modifier = Modifier.heightIn(min = 40.dp)
                     ) {
                         Text(stringResource(R.string.bottom_row_add_left), fontSize = 12.sp)
                     }
                     TextButton(
                         onClick = { saveSides(leftItems, rightItems + item) },
                         enabled = canAddMore,
-                        modifier = Modifier.height(34.dp)
+                        modifier = Modifier.heightIn(min = 40.dp)
                     ) {
                         Text(stringResource(R.string.bottom_row_add_right), fontSize = 12.sp)
                     }
@@ -529,15 +548,39 @@ fun BottomRowEditorSection() {
         Spacer(Modifier.height(8.dp))
 
         OutlinedButton(
-            onClick = {
-                leftPref.setValue(DEFAULT_BOTTOM_ROW_LEFT_KEYS)
-                rightPref.setValue(DEFAULT_BOTTOM_ROW_RIGHT_KEYS)
-            },
+            onClick = { showResetDialog = true },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
             Text(stringResource(R.string.bottom_row_reset))
+        }
+
+        if (showResetDialog) {
+            AlertDialog(
+                onDismissRequest = { showResetDialog = false },
+                title = { Text(stringResource(R.string.bottom_row_reset_confirm_title)) },
+                text = { Text(stringResource(R.string.bottom_row_reset_confirm_body)) },
+                dismissButton = {
+                    TextButton(onClick = { showResetDialog = false }) {
+                        Text(stringResource(R.string.per_app_profiles_cancel))
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            leftPref.setValue(DEFAULT_BOTTOM_ROW_LEFT_KEYS)
+                            rightPref.setValue(DEFAULT_BOTTOM_ROW_RIGHT_KEYS)
+                            showResetDialog = false
+                        }
+                    ) {
+                        Text(
+                            stringResource(R.string.bottom_row_reset_confirm_action),
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            )
         }
 
         Spacer(Modifier.height(4.dp))

@@ -524,6 +524,7 @@ val LanguageSettingsTop = listOf(
 
         DropDownPickerSettingItem(
             label = stringResource(R.string.custom_app_language_title),
+            subtitle = stringResource(R.string.custom_app_language_subtitle),
             options = listOf(AppLanguage.SYSTEM, AppLanguage.ARABIC, AppLanguage.ENGLISH),
             selection = selected.value,
             onSet = { next ->

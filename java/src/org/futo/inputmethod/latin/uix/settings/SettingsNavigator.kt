@@ -71,6 +71,8 @@ import org.futo.inputmethod.latin.uix.settings.pages.themes.CustomThemeDialog
 import org.futo.inputmethod.latin.uix.settings.pages.themes.CustomThemeScreen
 import org.futo.inputmethod.latin.uix.settings.pages.themes.DeleteCustomThemeDialog
 import org.futo.inputmethod.latin.uix.settings.pages.themes.ThemeScreen
+import org.futo.inputmethod.custom.guide.FeaturesGuideMenuLite
+import org.futo.inputmethod.custom.guide.FeaturesGuideScreen
 import org.futo.inputmethod.custom.profiles.PerAppProfilesMenuLite
 import org.futo.inputmethod.custom.profiles.PerAppProfilesScreen
 
@@ -100,6 +102,7 @@ object Route {
 
 val SettingsMenus = listOf(
     HomeScreenLite,
+    FeaturesGuideMenuLite,
     PerAppProfilesMenuLite,
     LanguageSettingsLite,
     KeyboardSettingsMenu,
@@ -165,6 +168,7 @@ fun SettingsNavigator(
                 dialog<Route.Info> { InfoDialog(it.title, it.body, nav) }
             }
             composable("home") { HomeScreen(navController) }
+            composable("featuresGuide") { FeaturesGuideScreen(navController) }
             composable("perAppProfiles") { PerAppProfilesScreen(navController) }
             composable("search") { SearchScreen(navController) }
             composable("languages") { LanguagesScreen(navController) }

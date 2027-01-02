@@ -138,4 +138,46 @@
     <string name="key_spacing_settings_title">مظهر الأزرار والتباعد</string>
     <string name="key_spacing_settings_subtitle">حركة اختيارية عند اللمس والخط والحجم والوزن والتباعد</string>
     <string name="bottom_row_builder_settings_subtitle">تخصيص الأزرار حول المسافة مع معاينة مباشرة وتوسيع عرض المسافة</string>
+
+    <!-- UI/UX polish — dynamic descriptions, confirmations, localized placeholders -->
+    <string name="custom_autocorrect_mode_desc_suggest_only">لا يستبدل الكلمات تلقائياً أبداً؛ يعرض اقتراحات قابلة للنقر فقط.</string>
+    <string name="custom_autocorrect_mode_desc_dialect_safe">يحمي الكلمات العامية والفصحى والكلمات المتعلّمة مع اقتراحات إملائية غير مزعجة.</string>
+    <string name="custom_autocorrect_mode_desc_standard">سلوك التصحيح القياسي، مع الاستمرار في حماية الكلمات التي تتراجع عنها بزر الحذف.</string>
+    <string name="custom_adaptive_hitbox_desc_subtle">منطقة حافة 13% (حماية 74% من الوسط) — تدخّل خفيف، مناسب للكتابة الدقيقة والأسماء النادرة.</string>
+    <string name="custom_adaptive_hitbox_desc_balanced">منطقة حافة 18% (حماية 64% من الوسط) — توازن مريح للاستخدام اليومي المختلط.</string>
+    <string name="custom_adaptive_hitbox_desc_strong">منطقة حافة 22% (حماية 56% من الوسط) — مساعدة أقوى للحواف للكتابة السريعة أو بيد واحدة.</string>
+    <string name="custom_fast_learned_reset_confirm_title">مسح الكلمات المحفوظة سريعاً؟</string>
+    <string name="custom_fast_learned_reset_confirm_body">سيتم حذف %1$d كلمة محمية محفوظة محلياً على هذا الجهاز بشكل نهائي.</string>
+    <string name="custom_fast_learned_reset_confirm_action">مسح الكل</string>
+    <string name="bottom_row_vs_actions_tip">أزرار الصف السفلي تبقى ظاهرة بجانب المسافة طوال الكتابة. أما شريط الأدوات العلوي (Actions) فللأدوات الإضافية مثل الحافظة ولوحة المؤشر والوضع الخفي التي تتقاسم المساحة مع الاقتراحات.</string>
+    <string name="bottom_row_enter_key">إدخال</string>
+    <string name="bottom_row_reset_confirm_title">إعادة تعيين الصف السفلي؟</string>
+    <string name="bottom_row_reset_confirm_body">سيتم استرجاع الأزرار الافتراضية على يمين ويسار زر المسافة.</string>
+    <string name="bottom_row_reset_confirm_action">إعادة تعيين</string>
+    <string name="per_app_profiles_package_placeholder">معرّف الحزمة (مثل com.example.app)</string>
+    <string name="per_app_profiles_label_placeholder">اسم التطبيق للعرض (اختياري)</string>
+
+    <!-- Interactive Features Guide -->
+    <string name="custom_guide_title">دليل الميزات</string>
+    <string name="custom_guide_subtitle">شرح واضح لكل ميزة مضافة ومكان ضبطها داخل الإعدادات</string>
+    <string name="custom_guide_intro">دليل سريع لجميع الميزات المخصّصة في هذه النسخة. اضغط الزر أسفل أي بطاقة للانتقال مباشرة إلى إعدادها.</string>
+    <string name="custom_guide_open_setting">فتح الإعداد</string>
+    <string name="custom_guide_open_actions">فتح الأدوات</string>
+    <string name="custom_guide_bottom_row_title">مُصمّم الصف السفلي مقابل شريط الأدوات (Actions)</string>
+    <string name="custom_guide_bottom_row_body">مُصمّم الصف السفلي يضيف حتى 6 أزرار ثابتة بجانب المسافة (تبقى ظاهرة أثناء الكتابة مثل اللغة والإيموجي). أما Actions فيتحكم في الشريط العلوي للأدوات الإضافية (الحافظة، لوحة المؤشر، الوضع الخفي، تغيير الحجم) التي تتقاسم المساحة مع الاقتراحات.</string>
+    <string name="custom_guide_spacebar_title">اختصار الضغط المطوّل على زر المسافة</string>
+    <string name="custom_guide_spacebar_body">اضغط مطوّلاً على المسافة (بنفس سرعة الضغط المطوّل القياسية 1x) لفتح آخر الإيموجيات أو آخر عناصر الحافظة أو الأدوات السريعة أو التبديل الفوري للغة التالية دون نافذة اختيار، مع إمكانية تحديد عدد العناصر.</string>
+    <string name="custom_guide_profiles_title">ملفات التطبيقات (Per-App Profiles)</string>
+    <string name="custom_guide_profiles_body">خصّص اللغة الافتراضية وصف الأرقام والوضع الخفي ووضع التصحيح التلقائي لكل تطبيق على حدة. تعمل بدون صلاحيات إضافية ولا تغيّر إعداداتك العامة.</string>
+    <string name="custom_guide_autocorrect_title">التصحيح الآمن للهجات والتعلّم من زر الحذف</string>
+    <string name="custom_guide_autocorrect_body">اختر «اقتراح فقط» أو «آمن للهجات» (يحمي الكلمات الخليجية والسعودية والفصحى مع اقتراحات إملائية) أو «قياسي». عند التراجع عن تصحيح تلقائي بزر الحذف تُحمى كلمتك فوراً (حتى 500 كلمة محلية، وتتوقف في الوضع الخفي).</string>
+    <string name="custom_guide_hitbox_title">مناطق اللمس التكيفية (Adaptive Hitboxes)</string>
+    <string name="custom_guide_hitbox_body">توسّع حافة اللمس برفق للحروف التالية الأرجح (عربي وإنجليزي) مع حماية وسط الزر. خفيف = 13%، متوازن = 18%، قوي = 22%. تتوقف تلقائياً في كلمات المرور والأزرار غير الحرفية.</string>
+    <string name="custom_guide_appearance_title">الخطوط والتباعد وحركة الأزرار الاختيارية</string>
+    <string name="custom_guide_appearance_body">تحكّم بشكل مستقل في التباعد الأفقي والعمودي، خط الأزرار (6 خطوط)، الحجم (80%–130%)، وزن الخط، خط السحب، وحركة تحوّل الأزرار عند اللمس (مغلقة افتراضياً).</string>
+    <string name="custom_guide_privacy_tools_title">الوضع الخفي ولوحة تحريك المؤشر</string>
+    <string name="custom_guide_privacy_tools_body">فعّل الوضع الخفي سريعاً من شريط الأدوات لإيقاف التعلّم وحفظ الحافظة، أو افتح لوحة تحريك المؤشر الدائرية للتنقل بدقة داخل أي نص.</string>
+    <string name="custom_guide_app_lang_title">تغيير لغة واجهة التطبيق</string>
+    <string name="custom_guide_app_lang_body">بدّل لغة واجهة الإعدادات بين العربية والإنجليزية أو لغة النظام بشكل مستقل عن لغات الكتابة في الكيبورد. مدعوم رسمياً في لغات التطبيقات بأندرويد 13 فأحدث.</string>
+    <string name="custom_guide_offline_privacy_summary">الخصوصية دون إنترنت: لا تحتوي هذه النسخة على صلاحية الإنترنت (INTERNET) ولا صلاحية قراءة جميع التطبيقات (QUERY_ALL_PACKAGES). جميع البيانات والتعلّم والملفات تبقى على جهازك فقط.</string>
 </resources>
