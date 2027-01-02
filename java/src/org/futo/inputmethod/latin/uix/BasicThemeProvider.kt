@@ -26,12 +26,18 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import org.futo.inputmethod.keyboard.Key
 import org.futo.inputmethod.keyboard.Keyboard
 import org.futo.inputmethod.keyboard.internal.KeyDrawParams
+import org.futo.inputmethod.keyboard.internal.KeyPreviewView
 import org.futo.inputmethod.keyboard.internal.KeyboardIconsSet
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.uix.actions.AllActions
 import org.futo.inputmethod.latin.uix.actions.AllActionsMap
 import org.futo.inputmethod.latin.uix.theme.AdvancedThemeMatcher
 import org.futo.inputmethod.latin.uix.theme.KeyBackground
+import org.futo.inputmethod.latin.utils.TypefaceUtils
+import org.futo.inputmethod.custom.typography.KeyFontFamilySetting
+import org.futo.inputmethod.custom.typography.KeyFontWeightSetting
+import org.futo.inputmethod.custom.typography.KeyTextSizeScaleSetting
+import org.futo.inputmethod.custom.typography.KeyTypographyManager
 import org.futo.inputmethod.v2keyboard.Direction
 import org.futo.inputmethod.v2keyboard.KeyVisualStyle
 
@@ -167,7 +173,10 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
     override var typefaceOverride: Typeface? = null
     override val themeTypeface: Typeface?
 
-    val kdcMatcher = AdvancedThemeMatcher(context, this, colorScheme)
+    val userTextSizeScale: Float
+    val userFontWeight: Int
+
+    val kdcMatcher: AdvancedThemeMatcher
     override fun selectKeyDrawingConfiguration(
         keyboard: Keyboard?,
         params: KeyDrawParams,
@@ -295,7 +304,16 @@ class BasicThemeProvider(val context: Context, val colorScheme: KeyboardColorSch
         val advanced = colorScheme.extended.advancedThemeOptions
         displayDpi = context.resources.displayMetrics.densityDpi
 
-        themeTypeface = advanced.font
+        val userFontFamily = context.getSettingBlocking(KeyFontFamilySetting)
+        userTextSizeScale = context.getSettingBlocking(KeyTextSizeScaleSetting)
+        userFontWeight = context.getSettingBlocking(KeyFontWeightSetting)
+
+        themeTypeface = KeyTypographyManager.resolveBaseTypeface(userFontFamily) ?: advanced.font
+        kdcMatcher = AdvancedThemeMatcher(context, this, colorScheme)
+
+        KeyTypographyManager.clearInternalCache()
+        TypefaceUtils.clearCache()
+        KeyPreviewView.clearTextCache()
 
         expertMode = context.getSettingBlocking(HiddenKeysSetting)
         keyBorders = advanced.keyBorders ?: context.getSettingBlocking(KeyBordersSetting)

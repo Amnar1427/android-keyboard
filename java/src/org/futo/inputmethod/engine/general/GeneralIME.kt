@@ -48,6 +48,7 @@ import org.futo.inputmethod.latin.uix.getSetting
 import org.futo.inputmethod.latin.uix.isDirectBootUnlocked
 import org.futo.inputmethod.latin.utils.AsyncResultHolder
 import org.futo.inputmethod.latin.xlm.LanguageModelFacilitator
+import org.futo.inputmethod.custom.autocorrect.AutocorrectPolicy
 import org.futo.inputmethod.v2keyboard.KeyboardLayoutSetV2
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -420,8 +421,9 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
             else -> suggestedWords
         }
 
-        val words = unfilteredWords?.let { suggestionBlacklist.filterBlacklistedSuggestions(it) }
+        val filteredWords = unfilteredWords?.let { suggestionBlacklist.filterBlacklistedSuggestions(it) }
             ?: SuggestedWords.getEmptyInstance()
+        val words = AutocorrectPolicy.apply(filteredWords, settings.current.mLocale)
 
 
         // If any blacklisted learned words are here, we must unlearn them
@@ -777,12 +779,18 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
     }
 
     override fun setNeutralSuggestionStrip() {
+        org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEngine.clear()
         inputLogic.setSuggestedWords(SuggestedWords.getEmptyInstance())
         helper.setNeutralSuggestionStrip(expandableCfg)
     }
 
     override fun showSuggestionStrip(words: SuggestedWords?) {
         inputLogic.setSuggestedWords(words)
+        org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEngine.updateFromSuggestions(
+            inputLogic.mWordComposer.getTypedWord(),
+            words,
+            settings.current.mLocale
+        )
 
         if(settings.current.isSuggestionsEnabledPerUserSettings) {
             helper.showSuggestionStrip(words, expandableCfg)

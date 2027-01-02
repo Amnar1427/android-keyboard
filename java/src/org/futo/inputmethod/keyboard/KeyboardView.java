@@ -16,6 +16,7 @@
 
 package org.futo.inputmethod.keyboard;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Bitmap;
@@ -27,6 +28,8 @@ import android.graphics.PorterDuff;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.NinePatchDrawable;
 import android.os.Build;
 import android.text.TextUtils;
@@ -41,7 +44,9 @@ import org.futo.inputmethod.latin.common.Constants;
 import org.futo.inputmethod.latin.uix.theme.KeyDrawingConfiguration;
 import org.futo.inputmethod.latin.uix.theme.KeyOutline;
 import org.futo.inputmethod.latin.utils.TypefaceUtils;
+import org.futo.inputmethod.custom.motion.KeyMorphAnimator;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
@@ -126,6 +131,12 @@ public class KeyboardView extends View {
     private final Paint mPaint = new Paint();
     private final Paint.FontMetrics mFontMetrics = new Paint.FontMetrics();
 
+    // Opt-in key press morph animation state (disabled by default)
+    private final KeyMorphAnimator mKeyMorphAnimator = new KeyMorphAnimator();
+    private final ArrayList<Key> mMorphInvalidatedKeys = new ArrayList<>();
+    private boolean mKeyMorphingEnabled = false;
+    private long mFrameTimeNanos = 0L;
+
     public KeyboardView(final Context context, final AttributeSet attrs) {
         this(context, attrs, R.attr.keyboardViewStyle);
     }
@@ -179,6 +190,60 @@ public class KeyboardView extends View {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             setForceDarkAllowed(false);
         }
+        mKeyMorphingEnabled = KeyMorphAnimator.isEnabledBlocking(context);
+    }
+
+    protected void onKeyMorphPressed(@Nullable final Key key) {
+        if (key == null || !mKeyMorphingEnabled || !ValueAnimator.areAnimatorsEnabled()) {
+            return;
+        }
+        mKeyMorphAnimator.onKeyPressed(key, System.nanoTime());
+    }
+
+    protected void onKeyMorphReleased(@Nullable final Key key) {
+        if (key == null || !mKeyMorphingEnabled || !ValueAnimator.areAnimatorsEnabled()) {
+            return;
+        }
+        mKeyMorphAnimator.onKeyReleased(key, System.nanoTime());
+    }
+
+    private static void saveAndScaleGradientRadius(
+            @Nonnull final Drawable drawable,
+            final float radiusMult,
+            @Nonnull final ArrayList<GradientDrawable> savedDrawables,
+            @Nonnull final ArrayList<Float> savedRadii
+    ) {
+        if (drawable instanceof GradientDrawable) {
+            final GradientDrawable gd = (GradientDrawable) drawable;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                final float orig = gd.getCornerRadius();
+                if (orig > 0f) {
+                    savedDrawables.add(gd);
+                    savedRadii.add(orig);
+                    gd.setCornerRadius(orig * radiusMult);
+                }
+            }
+        } else if (drawable instanceof LayerDrawable) {
+            final LayerDrawable ld = (LayerDrawable) drawable;
+            final int count = ld.getNumberOfLayers();
+            for (int i = 0; i < count; i++) {
+                final Drawable child = ld.getDrawable(i);
+                if (child != null) {
+                    saveAndScaleGradientRadius(child, radiusMult, savedDrawables, savedRadii);
+                }
+            }
+        }
+    }
+
+    private static void restoreGradientRadii(
+            @Nonnull final ArrayList<GradientDrawable> savedDrawables,
+            @Nonnull final ArrayList<Float> savedRadii
+    ) {
+        for (int i = 0; i < savedDrawables.size(); i++) {
+            savedDrawables.get(i).setCornerRadius(savedRadii.get(i));
+        }
+        savedDrawables.clear();
+        savedRadii.clear();
     }
 
     @Nullable
@@ -207,6 +272,8 @@ public class KeyboardView extends View {
      */
     public void setKeyboard(@Nonnull final Keyboard keyboard) {
         mKeyboard = keyboard;
+        mKeyMorphAnimator.clear();
+        mKeyMorphingEnabled = KeyMorphAnimator.isEnabledBlocking(getContext());
         final int keyHeight = keyboard.mMostCommonKeyHeight - keyboard.mVerticalGap;
         final int keyWidth = keyboard.mMostCommonKeyWidth;
 
@@ -308,6 +375,7 @@ public class KeyboardView extends View {
         if (keyboard == null) {
             return;
         }
+        mFrameTimeNanos = System.nanoTime();
 
         final Paint paint = mPaint;
         final Drawable background = getBackground();
@@ -350,6 +418,17 @@ public class KeyboardView extends View {
 
         mInvalidatedKeys.clear();
         mInvalidateAllKeys = false;
+
+        if (mKeyMorphingEnabled && ValueAnimator.areAnimatorsEnabled()
+                && mKeyMorphAnimator.hasActiveAnimations(mFrameTimeNanos)) {
+            if (!isHardwareAccelerated) {
+                mKeyMorphAnimator.collectAnimatingKeys(mMorphInvalidatedKeys);
+                for (int i = 0; i < mMorphInvalidatedKeys.size(); i++) {
+                    mInvalidatedKeys.add(mMorphInvalidatedKeys.get(i));
+                }
+            }
+            postInvalidateOnAnimation();
+        }
     }
 
     private Rect getKeyDrawOffsetAndSize(final Key key, final KeyDrawingConfiguration cfg) {
@@ -384,6 +463,9 @@ public class KeyboardView extends View {
         );
     }
 
+    private final ArrayList<GradientDrawable> mSavedMorphDrawables = new ArrayList<>(4);
+    private final ArrayList<Float> mSavedMorphRadii = new ArrayList<>(4);
+
     private void onDrawKey(@Nonnull final Key key, @Nonnull final Canvas canvas,
             @Nonnull final Paint paint, int layer) {
         final KeyVisualAttributes attr = key.getVisualAttributes();
@@ -395,16 +477,45 @@ public class KeyboardView extends View {
         if (kdc == null) return;
 
         final Rect drawOffsetAndSize = getKeyDrawOffsetAndSize(key, kdc);
+        final float morph = (mKeyMorphingEnabled && ValueAnimator.areAnimatorsEnabled())
+                ? mKeyMorphAnimator.getProgress(key, mFrameTimeNanos)
+                : 0.0f;
+
         canvas.translate(drawOffsetAndSize.left, drawOffsetAndSize.top);
 
+        if (morph > 0.001f) {
+            final float scale = mKeyMorphAnimator.getScale(morph);
+            final float radiusMult = mKeyMorphAnimator.getCornerRadiusMultiplier(morph);
+            final float cx = drawOffsetAndSize.right * 0.5f;
+            final float cy = drawOffsetAndSize.bottom * 0.5f;
+            canvas.save();
+            canvas.scale(scale, scale, cx, cy);
 
-        final Drawable background = kdc.getBackground();
-        if (background != null) {
-            onDrawKeyBackground(key, canvas, background, drawOffsetAndSize.right, drawOffsetAndSize.bottom);
-        }
+            final Drawable background = kdc.getBackground();
+            if (background != null) {
+                mSavedMorphDrawables.clear();
+                mSavedMorphRadii.clear();
+                saveAndScaleGradientRadius(background, radiusMult, mSavedMorphDrawables, mSavedMorphRadii);
+                try {
+                    onDrawKeyBackground(key, canvas, background, drawOffsetAndSize.right, drawOffsetAndSize.bottom);
+                } finally {
+                    restoreGradientRadii(mSavedMorphDrawables, mSavedMorphRadii);
+                }
+            }
 
-        if(Color.alpha(kdc.getTextColor()) > 0) {
-            onDrawKeyTopVisuals(key, canvas, paint, params, kdc, drawOffsetAndSize.right, drawOffsetAndSize.bottom);
+            if(Color.alpha(kdc.getTextColor()) > 0) {
+                onDrawKeyTopVisuals(key, canvas, paint, params, kdc, drawOffsetAndSize.right, drawOffsetAndSize.bottom);
+            }
+            canvas.restore();
+        } else {
+            final Drawable background = kdc.getBackground();
+            if (background != null) {
+                onDrawKeyBackground(key, canvas, background, drawOffsetAndSize.right, drawOffsetAndSize.bottom);
+            }
+
+            if(Color.alpha(kdc.getTextColor()) > 0) {
+                onDrawKeyTopVisuals(key, canvas, paint, params, kdc, drawOffsetAndSize.right, drawOffsetAndSize.bottom);
+            }
         }
 
         canvas.translate(-drawOffsetAndSize.left, -drawOffsetAndSize.top);
@@ -702,10 +813,12 @@ public class KeyboardView extends View {
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        mKeyMorphAnimator.clear();
         freeOffscreenBuffer();
     }
 
     public void deallocateMemory() {
+        mKeyMorphAnimator.clear();
         freeOffscreenBuffer();
     }
 }

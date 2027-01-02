@@ -12,8 +12,10 @@ import androidx.compose.ui.graphics.toArgb
 import org.futo.inputmethod.keyboard.Key
 import org.futo.inputmethod.keyboard.Keyboard
 import org.futo.inputmethod.keyboard.internal.KeyDrawParams
+import org.futo.inputmethod.latin.uix.BasicThemeProvider
 import org.futo.inputmethod.latin.uix.DynamicThemeProvider
 import org.futo.inputmethod.latin.uix.KeyboardColorScheme
+import org.futo.inputmethod.custom.typography.KeyTypographyManager
 import kotlin.math.roundToInt
 
 data class KeyOutline(
@@ -163,28 +165,38 @@ class AdvancedThemeMatcher(
         var label: String? = key.labelOverride ?: key.label
         var hintLabel: String? = if(hintIcon == null) key.effectiveHintLabel else null
 
-        val textSize = key.selectTextSize(params).toFloat() * scheme.extended.advancedThemeOptions.textSizeMultiplier
-        val hintSize = key.selectHintTextSize(drawableProvider, params).toFloat() * scheme.extended.advancedThemeOptions.hintSizeMultiplier
+        val basicProvider = drawableProvider as? BasicThemeProvider
+        val userSizeScale = basicProvider?.userTextSizeScale ?: 1.0f
+        val userWeight = basicProvider?.userFontWeight ?: 0
+        val effectiveTextMult = KeyTypographyManager.effectiveTextSizeMultiplier(
+            userSizeScale,
+            scheme.extended.advancedThemeOptions.textSizeMultiplier
+        )
+        val effectiveHintMult = KeyTypographyManager.effectiveTextSizeMultiplier(
+            userSizeScale,
+            scheme.extended.advancedThemeOptions.hintSizeMultiplier
+        )
+
+        val textSize = key.selectTextSize(params).toFloat() * effectiveTextMult
+        val hintSize = key.selectHintTextSize(drawableProvider, params).toFloat() * effectiveHintMult
 
         var textTypeface = drawableProvider.selectKeyTypeface(key.selectTypeface(params))
         var hintTypeface = drawableProvider.selectKeyTypeface(key.selectHintTypeface(drawableProvider, params))
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            if (scheme.extended.advancedThemeOptions.textWeight != null) {
-                textTypeface = Typeface.create(
-                    textTypeface,
-                    scheme.extended.advancedThemeOptions.textWeight.roundToInt(),
-                    false
-                )
-            }
+        val resolvedTextWeight = KeyTypographyManager.effectiveWeight(
+            userWeight,
+            scheme.extended.advancedThemeOptions.textWeight
+        )
+        if (resolvedTextWeight != null) {
+            textTypeface = KeyTypographyManager.applyWeightCached(textTypeface, resolvedTextWeight)
+        }
 
-            if (scheme.extended.advancedThemeOptions.hintWeight != null) {
-                hintTypeface = Typeface.create(
-                    hintTypeface,
-                    scheme.extended.advancedThemeOptions.hintWeight.roundToInt(),
-                    false
-                )
-            }
+        val resolvedHintWeight = KeyTypographyManager.effectiveWeight(
+            userWeight,
+            scheme.extended.advancedThemeOptions.hintWeight
+        )
+        if (resolvedHintWeight != null) {
+            hintTypeface = KeyTypographyManager.applyWeightCached(hintTypeface, resolvedHintWeight)
         }
 
         return KeyDrawingConfiguration(

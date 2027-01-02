@@ -136,6 +136,14 @@ val HomeScreenLite = UserSettingsMenu(
             icon = R.drawable.themes
         ),
 
+        userSettingNavigationItem(
+            title = R.string.per_app_profiles_title,
+            subtitle = R.string.per_app_profiles_subtitle,
+            style = NavigationItemStyle.HomePrimary,
+            navigateTo = "perAppProfiles",
+            icon = R.drawable.keyboard_gear
+        ),
+
         //if(!isPaid) {
         userSettingNavigationItem(
             title = R.string.payment_screen_short_title,

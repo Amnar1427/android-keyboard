@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App UI language picker -->
+    <string name="custom_app_language_title">لغة التطبيق</string>
+    <string name="custom_app_language_subtitle">تغيير لغة واجهة الإعدادات واتجاهها بين العربية والإنجليزية أو لغة النظام</string>
+    <string name="custom_app_language_system">لغة النظام</string>
+    <string name="custom_app_language_arabic">العربية</string>
+    <string name="custom_app_language_english">English</string>
+
+    <!-- Opt-in key press morph animation -->
+    <string name="custom_key_morphing_title">حركة تحوّل الأزرار عند اللمس</string>
+    <string name="custom_key_morphing_subtitle">ضغط وتشكيل ناعم لزوايا الزر أثناء اللمس والرفع</string>
+
+    <!-- Key typography -->
+    <string name="custom_key_font_title">خط الأزرار</string>
+    <string name="custom_key_font_system">الافتراضي (النظام)</string>
+    <string name="custom_key_font_sans">Sans Serif</string>
+    <string name="custom_key_font_condensed">مضغوط (Condensed)</string>
+    <string name="custom_key_font_serif">مُذيّل (Serif)</string>
+    <string name="custom_key_font_mono">أحادي العرض (Monospace)</string>
+    <string name="custom_key_font_casual">غير رسمي (Casual)</string>
+    <string name="custom_key_text_size_title">حجم نص الأزرار</string>
+    <string name="custom_key_text_size_subtitle">تكبير أو تصغير تسميات الحروف والرموز عبر لوحة المفاتيح</string>
+    <string name="custom_key_font_weight_title">وزن خط الأزرار</string>
+    <string name="custom_key_font_weight_default">افتراضي السمة</string>
+    <string name="custom_key_font_weight_light">خفيف</string>
+    <string name="custom_key_font_weight_regular">عادي</string>
+    <string name="custom_key_font_weight_medium">متوسط</string>
+    <string name="custom_key_font_weight_semibold">شبه عريض</string>
+    <string name="custom_key_font_weight_bold">عريض</string>
+
+    <!-- Adaptive hitboxes -->
+    <string name="custom_adaptive_hitbox_title">مناطق اللمس التكيفية</string>
+    <string name="custom_adaptive_hitbox_subtitle">تفضيل الحروف التالية الأرجح برفق عند اللمس القريب من حافة الزر (عربي وإنجليزي)</string>
+    <string name="custom_adaptive_hitbox_strength_title">قوة مناطق اللمس التكيفية</string>
+    <string name="custom_adaptive_hitbox_subtle">خفيف</string>
+    <string name="custom_adaptive_hitbox_balanced">متوازن</string>
+    <string name="custom_adaptive_hitbox_strong">قوي</string>
+
+    <!-- Per-App Profiles -->
+    <string name="per_app_profiles_title">ملفات التطبيقات</string>
+    <string name="per_app_profiles_subtitle">قواعد تلقائية للغة وصف الأرقام والوضع الخفي والتصحيح لكل تطبيق</string>
+    <string name="per_app_profiles_enabled_title">تفعيل ملفات التطبيقات</string>
+    <string name="per_app_profiles_auto_lang_title">تذكّر اللغة لكل تطبيق</string>
+    <string name="per_app_profiles_auto_lang_subtitle">استعادة آخر لغة استخدمتها للكتابة داخل كل تطبيق تلقائياً</string>
+    <string name="per_app_profiles_configured_header">التطبيقات المُعدّة</string>
+    <string name="per_app_profiles_recent_header">التطبيقات المستخدمة مؤخراً</string>
+    <string name="per_app_profiles_empty">لا توجد قواعد لتطبيقات بعد. اختر تطبيقاً حديثاً أدناه أو أضفه يدوياً.</string>
+    <string name="per_app_profiles_add_manual">إضافة تطبيق يدوياً</string>
+    <string name="per_app_profiles_inherit">افتراضي</string>
+    <string name="per_app_profiles_force_on">تفعيل</string>
+    <string name="per_app_profiles_force_off">إيقاف</string>
+    <string name="per_app_profiles_language_label">اللغة الافتراضية</string>
+    <string name="per_app_profiles_number_row_label">صف الأرقام</string>
+    <string name="per_app_profiles_incognito_label">الوضع الخفي</string>
+    <string name="per_app_profiles_autocorrect_label">التصحيح التلقائي</string>
+    <string name="per_app_profiles_save">حفظ</string>
+    <string name="per_app_profiles_delete">حذف</string>
+    <string name="per_app_profiles_cancel">إلغاء</string>
+
+    <!-- Dialect-safe autocorrect & fast undo learner -->
+    <string name="custom_autocorrect_mode_title">وضع التصحيح التلقائي</string>
+    <string name="custom_autocorrect_mode_suggest_only">اقتراح فقط</string>
+    <string name="custom_autocorrect_mode_dialect_safe">آمن للهجات (موصى به)</string>
+    <string name="custom_autocorrect_mode_standard">قياسي</string>
+    <string name="custom_fast_undo_learn_title">التعلّم من التراجع بزر الحذف</string>
+    <string name="custom_fast_undo_learn_subtitle">حماية الكلمة فوراً عند التراجع عن تصحيح تلقائي وتعلّم الكلمات المتكررة محلياً (يتوقف في الوضع الخفي)</string>
+    <string name="custom_fast_learned_reset_title">مسح الكلمات المحفوظة سريعاً</string>
+    <string name="custom_fast_learned_count_subtitle">%1$d كلمة محمية محفوظة على الجهاز — اضغط للمسح</string>
+
+    <!-- Layout spacing & bottom row -->
+    <string name="layout_spacing_settings_title">تباعد الأزرار والصف السفلي</string>
+    <string name="layout_spacing_settings_subtitle">ضبط الفراغات الأفقية والعمودية وعرض المسافة وأزرار الصف السفلي</string>
+    <string name="layout_spacing_horizontal_gap">التباعد الأفقي بين الأزرار</string>
+    <string name="layout_spacing_horizontal_gap_subtitle">المسافة الجانبية بين الأزرار المتجاورة</string>
+    <string name="layout_spacing_vertical_gap">التباعد العمودي بين الصفوف</string>
+    <string name="layout_spacing_vertical_gap_subtitle">المسافة بين صفوف لوحة المفاتيح</string>
+    <string name="layout_spacing_auto">تلقائي</string>
+    <string name="layout_spacing_default">افتراضي</string>
+    <string name="layout_spacing_dp_value">%1$d dp</string>
+    <string name="layout_spacing_spacebar_boost">توسيع زر المسافة</string>
+    <string name="layout_spacing_spacebar_boost_subtitle">تصغير الأزرار الجانبية في الصف السفلي لتوسيع زر المسافة</string>
+    <string name="layout_spacing_hide_comma">إخفاء زر الفاصلة</string>
+    <string name="layout_spacing_hide_comma_subtitle">إخفاء الفاصلة في وضع النص لتوسيع المسافة (يبقى / للروابط و@ للبريد)</string>
+    <string name="layout_spacing_hide_period">إخفاء زر النقطة</string>
+    <string name="layout_spacing_hide_period_subtitle">إخفاء النقطة في وضع النص لتوسيع المسافة (تبقى . للروابط والبريد)</string>
+
+    <!-- Incognito mode & cursor touchpad -->
+    <string name="action_incognito_title">الوضع الخفي</string>
+    <string name="action_incognito_enabled">تم تفعيل الوضع الخفي: أُوقف التعلّم وحفظ الحافظة مؤقتاً</string>
+    <string name="action_incognito_disabled">تم إيقاف الوضع الخفي</string>
+    <string name="action_cursor_touchpad_title">لوحة تحريك المؤشر</string>
+
+    <!-- Customizable bottom row editor -->
+    <string name="bottom_row_editor_title">مُصمّم الصف السفلي</string>
+    <string name="bottom_row_custom_enable">تفعيل الصف السفلي المخصّص</string>
+    <string name="bottom_row_custom_enable_subtitle">أضف حتى 6 أزرار بحرية يمين ويسار المسافة (تصغر الأزرار الإلزامية تلقائياً)</string>
+    <string name="bottom_row_preview_title">معاينة مباشرة</string>
+    <string name="bottom_row_count_format">الأزرار المخصّصة: %1$d / %2$d</string>
+    <string name="bottom_row_space_preview">المسافة · %1$d%%</string>
+    <string name="bottom_row_narrow_space_warning">أصبح زر المسافة ضيقاً؛ قلّل توسيع المسافة أو أزل زراً عند الحاجة.</string>
+    <string name="bottom_row_left_header">يسار المسافة (%1$d)</string>
+    <string name="bottom_row_right_header">يمين المسافة (%1$d)</string>
+    <string name="bottom_row_available_header">الأزرار المتاحة للإضافة</string>
+    <string name="bottom_row_side_empty">لا توجد أزرار في هذا الجانب</string>
+    <string name="bottom_row_max_reached">وصلت للحد الأقصى (%1$d أزرار مخصّصة). أزل زراً لإضافة غيره.</string>
+    <string name="bottom_row_add_left">+ يسار</string>
+    <string name="bottom_row_add_right">+ يمين</string>
+    <string name="bottom_row_to_left">← يسار</string>
+    <string name="bottom_row_to_right">يمين →</string>
+    <string name="bottom_row_move_earlier">تحريك لليسار</string>
+    <string name="bottom_row_move_later">تحريك لليمين</string>
+    <string name="bottom_row_remove">إزالة</string>
+    <string name="bottom_row_reset">إعادة الصف السفلي للافتراضي</string>
+    <string name="bottom_row_item_language">تبديل اللغة</string>
+    <string name="bottom_row_item_emoji">إيموجي</string>
+    <string name="bottom_row_item_comma">فاصلة ذكية (، / @)</string>
+    <string name="bottom_row_item_period">نقطة (.)</string>
+    <string name="bottom_row_item_clipboard">الحافظة</string>
+    <string name="bottom_row_item_voice">الإدخال الصوتي</string>
+    <string name="bottom_row_item_undo">تراجع</string>
+    <string name="bottom_row_item_settings">الإعدادات</string>
+
+    <!-- Spacebar long-press quick popup -->
+    <string name="spacebar_hold_mode_recent_emojis">نافذة آخر الإيموجيات</string>
+    <string name="spacebar_hold_mode_recent_clipboard">نافذة آخر عناصر الحافظة</string>
+    <string name="spacebar_hold_mode_quick_actions">نافذة الأدوات السريعة</string>
+    <string name="spacebar_hold_mode_switch_next_language">التبديل للغة التالية فوراً</string>
+    <string name="spacebar_hold_mode_off">إيقاف</string>
+    <string name="spacebar_popup_item_count_title">عدد العناصر في نافذة المسافة</string>
+    <string name="spacebar_popup_item_count_subtitle">عدد الإيموجيات الأخيرة (3–20) أو عناصر الحافظة (حتى 8) عند الضغط المطوّل على المسافة</string>
+
+    <!-- Sliding key preview line toggle -->
+    <string name="sliding_key_preview_line_title">إظهار خط السحب بين الأزرار</string>
+    <string name="sliding_key_preview_line_subtitle">رسم خط توصيل أثناء السحب من ?123 أو Shift إلى زر آخر</string>
+
+    <!-- Reorganized settings titles -->
+    <string name="key_spacing_settings_title">مظهر الأزرار والتباعد</string>
+    <string name="key_spacing_settings_subtitle">حركة اختيارية عند اللمس والخط والحجم والوزن والتباعد</string>
+    <string name="bottom_row_builder_settings_subtitle">تخصيص الأزرار حول المسافة مع معاينة مباشرة وتوسيع عرض المسافة</string>
+</resources>

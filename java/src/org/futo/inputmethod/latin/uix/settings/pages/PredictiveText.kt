@@ -4,20 +4,36 @@ import android.content.Intent
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.launch
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.settings.Settings
 import org.futo.inputmethod.latin.uix.USE_TRANSFORMER_FINETUNING
+import org.futo.inputmethod.latin.uix.settings.DropDownPickerSettingItem
 import org.futo.inputmethod.latin.uix.settings.NavigationItemStyle
+import org.futo.inputmethod.latin.uix.settings.SettingItem
 import org.futo.inputmethod.latin.uix.settings.Tip
+import org.futo.inputmethod.latin.uix.settings.UserSetting
 import org.futo.inputmethod.latin.uix.settings.UserSettingsMenu
+import org.futo.inputmethod.latin.uix.settings.useDataStore
+import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
 import org.futo.inputmethod.latin.uix.settings.useSharedPrefsBool
 import org.futo.inputmethod.latin.uix.settings.userSettingDecorationOnly
 import org.futo.inputmethod.latin.uix.settings.userSettingNavigationItem
 import org.futo.inputmethod.latin.uix.settings.userSettingToggleDataStore
 import org.futo.inputmethod.latin.uix.settings.userSettingToggleSharedPrefs
+import org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEnabledSetting
+import org.futo.inputmethod.custom.adaptive.AdaptiveHitboxStrengthSetting
+import org.futo.inputmethod.custom.autocorrect.AutocorrectMode
+import org.futo.inputmethod.custom.autocorrect.AutocorrectModeSetting
+import org.futo.inputmethod.custom.autocorrect.FastLearnedWordsJsonSetting
+import org.futo.inputmethod.custom.autocorrect.FastUndoLearnEnabledSetting
+import org.futo.inputmethod.custom.autocorrect.FastUndoLearner
 
 private val visibilityCheckLMEnabled = @Composable {
     useSharedPrefsBool(Settings.PREF_KEY_USE_TRANSFORMER_LM, true).value
@@ -86,12 +102,101 @@ val PredictiveTextMenu = UserSettingsMenu(
             }
         ).copy(searchTags = R.string.auto_correction_tags),
 
+        UserSetting(
+            name = R.string.custom_autocorrect_mode_title,
+            visibilityCheck = {
+                useSharedPrefsBool(Settings.PREF_AUTO_CORRECTION, true).value
+            }
+        ) {
+            val mode = useDataStore(AutocorrectModeSetting)
+            val suggestOnly = stringResource(R.string.custom_autocorrect_mode_suggest_only)
+            val dialectSafe = stringResource(R.string.custom_autocorrect_mode_dialect_safe)
+            val standard = stringResource(R.string.custom_autocorrect_mode_standard)
+            DropDownPickerSettingItem(
+                label = stringResource(R.string.custom_autocorrect_mode_title),
+                options = listOf(
+                    AutocorrectMode.SUGGEST_ONLY.id,
+                    AutocorrectMode.DIALECT_SAFE.id,
+                    AutocorrectMode.STANDARD.id
+                ),
+                selection = mode.value,
+                onSet = { mode.setValue(it) },
+                getDisplayName = {
+                    when (AutocorrectMode.fromId(it)) {
+                        AutocorrectMode.SUGGEST_ONLY -> suggestOnly
+                        AutocorrectMode.DIALECT_SAFE -> dialectSafe
+                        AutocorrectMode.STANDARD -> standard
+                    }
+                }
+            )
+        },
+
+        userSettingToggleDataStore(
+            title = R.string.custom_fast_undo_learn_title,
+            subtitle = R.string.custom_fast_undo_learn_subtitle,
+            setting = FastUndoLearnEnabledSetting
+        ),
+
+        UserSetting(
+            name = R.string.custom_fast_learned_reset_title,
+            visibilityCheck = {
+                val raw = useDataStoreValue(FastLearnedWordsJsonSetting)
+                raw.isNotBlank() && raw.trim() != "[]"
+            }
+        ) {
+            val context = LocalContext.current
+            val scope = rememberCoroutineScope()
+            val raw = useDataStoreValue(FastLearnedWordsJsonSetting)
+            val count = remember(raw) { FastUndoLearner.getLearnedWordCount() }
+            SettingItem(
+                title = stringResource(R.string.custom_fast_learned_reset_title),
+                subtitle = stringResource(R.string.custom_fast_learned_count_subtitle, count),
+                onClick = {
+                    scope.launch {
+                        FastUndoLearner.clearLearnedWords(context)
+                    }
+                }
+            ) {}
+        },
+
         userSettingToggleSharedPrefs(
             title = R.string.prediction_settings_smart_keyhit_detection,
             subtitle = R.string.prediction_settings_smart_keyhit_detection_subtitle,
             key = Settings.PREF_USE_DICT_KEY_BOOSTING,
             default = {true}
         ),
+
+        userSettingToggleDataStore(
+            title = R.string.custom_adaptive_hitbox_title,
+            subtitle = R.string.custom_adaptive_hitbox_subtitle,
+            setting = AdaptiveHitboxEnabledSetting
+        ),
+
+        UserSetting(
+            name = R.string.custom_adaptive_hitbox_strength_title,
+            visibilityCheck = {
+                useSharedPrefsBool(Settings.PREF_USE_DICT_KEY_BOOSTING, true).value
+                    && useDataStore(AdaptiveHitboxEnabledSetting).value
+            }
+        ) {
+            val strength = useDataStore(AdaptiveHitboxStrengthSetting)
+            val subtle = stringResource(R.string.custom_adaptive_hitbox_subtle)
+            val balanced = stringResource(R.string.custom_adaptive_hitbox_balanced)
+            val strong = stringResource(R.string.custom_adaptive_hitbox_strong)
+            DropDownPickerSettingItem(
+                label = stringResource(R.string.custom_adaptive_hitbox_strength_title),
+                options = listOf(0, 1, 2),
+                selection = strength.value,
+                onSet = { strength.setValue(it) },
+                getDisplayName = {
+                    when (it) {
+                        0 -> subtle
+                        2 -> strong
+                        else -> balanced
+                    }
+                }
+            )
+        },
 
         userSettingToggleSharedPrefs(
             title = R.string.prefs_show_suggestions,

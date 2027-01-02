@@ -9,21 +9,44 @@ object IncognitoModeState {
     private val _flow = MutableStateFlow(false)
     val flow: StateFlow<Boolean> = _flow
 
+    @Volatile
+    private var manualEnabled: Boolean = false
+
+    @Volatile
+    private var appOverride: Boolean? = null
+
     @JvmStatic
     @Volatile
     var isIncognitoEnabled: Boolean = false
         private set
 
+    private fun updateEffective() {
+        val effective = appOverride ?: manualEnabled
+        isIncognitoEnabled = effective
+        _flow.value = effective
+    }
+
     @JvmStatic
     fun setEnabled(enabled: Boolean) {
-        isIncognitoEnabled = enabled
-        _flow.value = enabled
+        manualEnabled = enabled
+        updateEffective()
+    }
+
+    @JvmStatic
+    fun setAppOverride(override: Boolean?) {
+        appOverride = override
+        updateEffective()
     }
 
     @JvmStatic
     fun toggle(): Boolean {
         val next = !isIncognitoEnabled
-        setEnabled(next)
+        if (appOverride != null) {
+            appOverride = next
+        } else {
+            manualEnabled = next
+        }
+        updateEffective()
         return next
     }
 }

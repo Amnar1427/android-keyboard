@@ -71,6 +71,8 @@ import org.futo.inputmethod.latin.uix.settings.pages.themes.CustomThemeDialog
 import org.futo.inputmethod.latin.uix.settings.pages.themes.CustomThemeScreen
 import org.futo.inputmethod.latin.uix.settings.pages.themes.DeleteCustomThemeDialog
 import org.futo.inputmethod.latin.uix.settings.pages.themes.ThemeScreen
+import org.futo.inputmethod.custom.profiles.PerAppProfilesMenuLite
+import org.futo.inputmethod.custom.profiles.PerAppProfilesScreen
 
 // Utility function for quick error messages
 fun NavHostController.navigateToError(title: String, body: String) {
@@ -98,6 +100,7 @@ object Route {
 
 val SettingsMenus = listOf(
     HomeScreenLite,
+    PerAppProfilesMenuLite,
     LanguageSettingsLite,
     KeyboardSettingsMenu,
     KeySpacingMenu,
@@ -162,6 +165,7 @@ fun SettingsNavigator(
                 dialog<Route.Info> { InfoDialog(it.title, it.body, nav) }
             }
             composable("home") { HomeScreen(navController) }
+            composable("perAppProfiles") { PerAppProfilesScreen(navController) }
             composable("search") { SearchScreen(navController) }
             composable("languages") { LanguagesScreen(navController) }
             composable("addLanguage") { SelectLanguageScreen(navController) }

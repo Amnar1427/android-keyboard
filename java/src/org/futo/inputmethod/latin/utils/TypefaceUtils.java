@@ -72,15 +72,25 @@ public final class TypefaceUtils {
     private static int getCharGeometryCacheKey(final char referenceChar, final Paint paint) {
         final int labelSize = (int)paint.getTextSize();
         final Typeface face = paint.getTypeface();
-        final int codePointOffset = referenceChar << 15;
+        final int faceTag;
         if (face == Typeface.DEFAULT) {
-            return codePointOffset + labelSize;
+            faceTag = 1;
         } else if (face == Typeface.DEFAULT_BOLD) {
-            return codePointOffset + labelSize + 0x1000;
+            faceTag = 2;
         } else if (face == Typeface.MONOSPACE) {
-            return codePointOffset + labelSize + 0x2000;
+            faceTag = 3;
         } else {
-            return codePointOffset + labelSize;
+            faceTag = (System.identityHashCode(face) & 0x7FFF) + 4;
+        }
+        return (referenceChar * 31 + faceTag) * 1024 + (labelSize & 0x3FF);
+    }
+
+    public static void clearCache() {
+        synchronized (sTextHeightCache) {
+            sTextHeightCache.clear();
+        }
+        synchronized (sTextWidthCache) {
+            sTextWidthCache.clear();
         }
     }
 

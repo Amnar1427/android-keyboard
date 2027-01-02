@@ -187,6 +187,12 @@ android {
         testApplicationId 'org.futo.inputmethod.latin.tests'
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = false
+
+        if (project.findProperty('arm64Only')?.toString()?.toBoolean()) {
+            ndk {
+                abiFilters.add('arm64-v8a')
+            }
+        }
     }
 
     bundle {

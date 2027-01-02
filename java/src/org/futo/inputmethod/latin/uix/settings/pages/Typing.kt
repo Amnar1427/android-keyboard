@@ -131,6 +131,16 @@ import org.futo.inputmethod.latin.uix.settings.userSettingNavigationItem
 import org.futo.inputmethod.latin.uix.settings.userSettingToggleDataStore
 import org.futo.inputmethod.latin.uix.settings.userSettingToggleSharedPrefs
 import org.futo.inputmethod.latin.uix.theme.Typography
+import org.futo.inputmethod.custom.motion.KeyMorphingEnabledSetting
+import org.futo.inputmethod.custom.typography.KEY_FONT_CASUAL
+import org.futo.inputmethod.custom.typography.KEY_FONT_CONDENSED
+import org.futo.inputmethod.custom.typography.KEY_FONT_MONO
+import org.futo.inputmethod.custom.typography.KEY_FONT_SANS
+import org.futo.inputmethod.custom.typography.KEY_FONT_SERIF
+import org.futo.inputmethod.custom.typography.KEY_FONT_SYSTEM
+import org.futo.inputmethod.custom.typography.KeyFontFamilySetting
+import org.futo.inputmethod.custom.typography.KeyFontWeightSetting
+import org.futo.inputmethod.custom.typography.KeyTextSizeScaleSetting
 import org.futo.inputmethod.v2keyboard.KeyboardSettings
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
@@ -824,6 +834,72 @@ val KeySpacingMenu = UserSettingsMenu(
     title = R.string.key_spacing_settings_title,
     navPath = "keySpacing", registerNavPath = true,
     settings = listOf(
+        userSettingToggleDataStore(
+            title = R.string.custom_key_morphing_title,
+            subtitle = R.string.custom_key_morphing_subtitle,
+            setting = KeyMorphingEnabledSetting
+        ),
+        UserSetting(
+            name = R.string.custom_key_font_title,
+        ) {
+            val fontPref = useDataStore(KeyFontFamilySetting)
+            val labels = mapOf(
+                KEY_FONT_SYSTEM to stringResource(R.string.custom_key_font_system),
+                KEY_FONT_SANS to stringResource(R.string.custom_key_font_sans),
+                KEY_FONT_CONDENSED to stringResource(R.string.custom_key_font_condensed),
+                KEY_FONT_SERIF to stringResource(R.string.custom_key_font_serif),
+                KEY_FONT_MONO to stringResource(R.string.custom_key_font_mono),
+                KEY_FONT_CASUAL to stringResource(R.string.custom_key_font_casual),
+            )
+            DropDownPickerSettingItem(
+                label = stringResource(R.string.custom_key_font_title),
+                options = listOf(
+                    KEY_FONT_SYSTEM,
+                    KEY_FONT_SANS,
+                    KEY_FONT_CONDENSED,
+                    KEY_FONT_SERIF,
+                    KEY_FONT_MONO,
+                    KEY_FONT_CASUAL
+                ),
+                selection = fontPref.value,
+                onSet = { fontPref.setValue(it) },
+                getDisplayName = { labels[it] ?: labels[KEY_FONT_SYSTEM]!! }
+            )
+        },
+        UserSetting(
+            name = R.string.custom_key_text_size_title,
+            subtitle = R.string.custom_key_text_size_subtitle,
+        ) {
+            SettingSlider(
+                title = stringResource(R.string.custom_key_text_size_title),
+                subtitle = stringResource(R.string.custom_key_text_size_subtitle),
+                setting = KeyTextSizeScaleSetting,
+                range = 0.80f..1.30f,
+                transform = { (it * 20f).roundToInt() / 20f },
+                indicator = { "${(it * 100f).roundToInt()}%" },
+                steps = 9
+            )
+        },
+        UserSetting(
+            name = R.string.custom_key_font_weight_title,
+        ) {
+            val weightPref = useDataStore(KeyFontWeightSetting)
+            val labels = mapOf(
+                0 to stringResource(R.string.custom_key_font_weight_default),
+                300 to stringResource(R.string.custom_key_font_weight_light),
+                400 to stringResource(R.string.custom_key_font_weight_regular),
+                500 to stringResource(R.string.custom_key_font_weight_medium),
+                600 to stringResource(R.string.custom_key_font_weight_semibold),
+                700 to stringResource(R.string.custom_key_font_weight_bold),
+            )
+            DropDownPickerSettingItem(
+                label = stringResource(R.string.custom_key_font_weight_title),
+                options = listOf(0, 300, 400, 500, 600, 700),
+                selection = weightPref.value,
+                onSet = { weightPref.setValue(it) },
+                getDisplayName = { labels[it] ?: labels[0]!! }
+            )
+        },
         UserSetting(
             name = R.string.layout_spacing_horizontal_gap,
             subtitle = R.string.layout_spacing_horizontal_gap_subtitle,

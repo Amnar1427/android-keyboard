@@ -187,10 +187,19 @@ public class SettingsValues {
                         RegistryKt.getDefaultActionKey()
                 ));
         mShowsActionKey = mActionKeyId != -1;
-        mIsNumberRowEnabledByUser = prefs.getBoolean(Settings.PREF_ENABLE_NUMBER_ROW, false);
-        mIsNumberRowEnabled = mIsNumberRowEnabledByUser
-                || (inputAttributes.mIsPasswordField && !inputAttributes.mIsNumericalPasswordField)
-                || inputAttributes.mIsEmailField;
+        final int perAppNumberRow = org.futo.inputmethod.custom.profiles.PerAppProfilesManager.getEffectiveNumberRowOverride();
+        if (perAppNumberRow == 1) {
+            mIsNumberRowEnabledByUser = true;
+            mIsNumberRowEnabled = true;
+        } else if (perAppNumberRow == 2) {
+            mIsNumberRowEnabledByUser = false;
+            mIsNumberRowEnabled = false;
+        } else {
+            mIsNumberRowEnabledByUser = prefs.getBoolean(Settings.PREF_ENABLE_NUMBER_ROW, false);
+            mIsNumberRowEnabled = mIsNumberRowEnabledByUser
+                    || (inputAttributes.mIsPasswordField && !inputAttributes.mIsNumericalPasswordField)
+                    || inputAttributes.mIsEmailField;
+        }
         mUseLocalNumbers = !prefs.getBoolean(Settings.PREF_USE_WESTERN_NUMERALS, false);
         mIsArrowRowEnabled = prefs.getBoolean(Settings.PREF_ENABLE_ARROW_ROW, false);
         mIsUsingAlternativePeriodKey = prefs.getBoolean(Settings.PREF_ENABLE_ALT_PERIOD_KEY, false) && SettingsValues.altPeriodKeyAllowedForLocale(mLocale);

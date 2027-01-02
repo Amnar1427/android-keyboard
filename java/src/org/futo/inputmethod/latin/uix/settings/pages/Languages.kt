@@ -36,6 +36,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.futo.inputmethod.latin.MultilingualBucketSetting
 import org.futo.inputmethod.latin.R
@@ -59,11 +61,17 @@ import org.futo.inputmethod.latin.uix.getSetting
 import org.futo.inputmethod.latin.uix.icon
 import org.futo.inputmethod.latin.uix.kindTitle
 import org.futo.inputmethod.latin.uix.namePreferenceKeyFor
+import org.futo.inputmethod.latin.uix.setSetting
+import org.futo.inputmethod.latin.uix.settings.DropDownPickerSettingItem
 import org.futo.inputmethod.latin.uix.settings.NavigationItemStyle
 import org.futo.inputmethod.latin.uix.settings.Route
 import org.futo.inputmethod.latin.uix.settings.ScreenTitle
 import org.futo.inputmethod.latin.uix.settings.Tip
+import org.futo.inputmethod.latin.uix.settings.UserSetting
 import org.futo.inputmethod.latin.uix.settings.UserSettingsMenu
+import org.futo.inputmethod.custom.locale.AppLanguage
+import org.futo.inputmethod.custom.locale.AppLanguageManager
+import org.futo.inputmethod.custom.locale.AppLanguageSetting
 import org.futo.inputmethod.latin.uix.settings.pages.modelmanager.openModelImporter
 import org.futo.inputmethod.latin.uix.settings.useDataStore
 import org.futo.inputmethod.latin.uix.settings.useDataStoreValue
@@ -503,6 +511,41 @@ data class DeleteInfo(
 )
 
 val LanguageSettingsTop = listOf(
+    UserSetting(
+        name = R.string.custom_app_language_title,
+        subtitle = R.string.custom_app_language_subtitle
+    ) {
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
+        val selected = remember { mutableStateOf(AppLanguageManager.currentLanguage(context)) }
+        val systemLabel = stringResource(R.string.custom_app_language_system)
+        val arabicLabel = stringResource(R.string.custom_app_language_arabic)
+        val englishLabel = stringResource(R.string.custom_app_language_english)
+
+        DropDownPickerSettingItem(
+            label = stringResource(R.string.custom_app_language_title),
+            options = listOf(AppLanguage.SYSTEM, AppLanguage.ARABIC, AppLanguage.ENGLISH),
+            selection = selected.value,
+            onSet = { next ->
+                if (next != selected.value) {
+                    selected.value = next
+                    scope.launch { context.setSetting(AppLanguageSetting, next.tag) }
+                    AppLanguageManager.applyLanguage(
+                        context = context,
+                        language = next,
+                        activity = AppLanguageManager.findActivity(context)
+                    )
+                }
+            },
+            getDisplayName = { lang ->
+                when (lang) {
+                    AppLanguage.SYSTEM -> systemLabel
+                    AppLanguage.ARABIC -> arabicLabel
+                    AppLanguage.ENGLISH -> englishLabel
+                }
+            }
+        )
+    },
     userSettingNavigationItem(
         title = R.string.language_settings_add_language_button,
         style = NavigationItemStyle.Misc,

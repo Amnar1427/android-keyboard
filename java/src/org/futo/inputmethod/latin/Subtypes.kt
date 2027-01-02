@@ -164,6 +164,15 @@ object Subtypes {
     }
 
     fun getActiveSubtype(context: Context): InputMethodSubtype {
+        val appOverride = org.futo.inputmethod.custom.profiles.PerAppProfileRuntime.subtypeOverride
+        if (!appOverride.isNullOrEmpty()) {
+            val enabled = context.getSettingBlocking(SubtypesSetting)
+            val matched = org.futo.inputmethod.custom.profiles.PerAppProfilesManager.matchEnabledSubtype(appOverride, enabled)
+            if (matched != null) {
+                return convertToSubtype(matched)
+            }
+        }
+
         val activeSubtype = context.getSettingBlocking(ActiveSubtype).ifEmpty {
             context.getSettingBlocking(SubtypesSetting).firstOrNull() ?: "en_US:"
         }

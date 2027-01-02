@@ -782,7 +782,75 @@ Default is %1$s</string>
     <string name="sliding_key_preview_line_subtitle">Draw a connecting line while sliding from ?123 or Shift to another key</string>
 
     <!-- Custom fork: Reorganized settings titles -->
-    <string name="key_spacing_settings_title">Key Spacing</string>
-    <string name="key_spacing_settings_subtitle">Adjust horizontal and vertical space between keys</string>
+    <string name="key_spacing_settings_title">Key Appearance &amp; Spacing</string>
+    <string name="key_spacing_settings_subtitle">Optional key press animation, font, text size, weight, and key spacing</string>
     <string name="bottom_row_builder_settings_subtitle">Customize keys around the spacebar with a live preview and spacebar width boost</string>
+
+    <!-- Custom fork: Opt-in key press morph animation -->
+    <string name="custom_key_morphing_title">Key press morph animation</string>
+    <string name="custom_key_morphing_subtitle">Subtly compress and morph key corners when pressed and released</string>
+
+    <!-- Custom fork: Key typography -->
+    <string name="custom_key_font_title">Key font</string>
+    <string name="custom_key_font_system">Default (System)</string>
+    <string name="custom_key_font_sans">Sans Serif</string>
+    <string name="custom_key_font_condensed">Condensed</string>
+    <string name="custom_key_font_serif">Serif</string>
+    <string name="custom_key_font_mono">Monospace</string>
+    <string name="custom_key_font_casual">Casual</string>
+    <string name="custom_key_text_size_title">Key text size</string>
+    <string name="custom_key_text_size_subtitle">Scale letter and symbol labels across the keyboard</string>
+    <string name="custom_key_font_weight_title">Key font weight</string>
+    <string name="custom_key_font_weight_default">Theme default</string>
+    <string name="custom_key_font_weight_light">Light</string>
+    <string name="custom_key_font_weight_regular">Regular</string>
+    <string name="custom_key_font_weight_medium">Medium</string>
+    <string name="custom_key_font_weight_semibold">SemiBold</string>
+    <string name="custom_key_font_weight_bold">Bold</string>
+
+    <!-- Custom fork: Adaptive hitboxes -->
+    <string name="custom_adaptive_hitbox_title">Adaptive hitboxes</string>
+    <string name="custom_adaptive_hitbox_subtitle">Gently favor likely next letters on ambiguous edge taps (Arabic &amp; English)</string>
+    <string name="custom_adaptive_hitbox_strength_title">Adaptive hitbox strength</string>
+    <string name="custom_adaptive_hitbox_subtle">Subtle</string>
+    <string name="custom_adaptive_hitbox_balanced">Balanced</string>
+    <string name="custom_adaptive_hitbox_strong">Strong</string>
+
+    <!-- Custom fork: Per-App Profiles -->
+    <string name="per_app_profiles_title">Per-App Profiles</string>
+    <string name="per_app_profiles_subtitle">Automatic language, number row, incognito, and autocorrect rules per app</string>
+    <string name="per_app_profiles_enabled_title">Enable per-app profiles</string>
+    <string name="per_app_profiles_auto_lang_title">Remember language per app</string>
+    <string name="per_app_profiles_auto_lang_subtitle">Automatically restore the last language you typed in each app</string>
+    <string name="per_app_profiles_configured_header">Configured apps</string>
+    <string name="per_app_profiles_recent_header">Recently used apps</string>
+    <string name="per_app_profiles_empty">No app rules yet. Tap a recent app below or add one manually.</string>
+    <string name="per_app_profiles_add_manual">Add app manually</string>
+    <string name="per_app_profiles_inherit">Default</string>
+    <string name="per_app_profiles_force_on">On</string>
+    <string name="per_app_profiles_force_off">Off</string>
+    <string name="per_app_profiles_language_label">Default language</string>
+    <string name="per_app_profiles_number_row_label">Number row</string>
+    <string name="per_app_profiles_incognito_label">Incognito mode</string>
+    <string name="per_app_profiles_autocorrect_label">Autocorrect</string>
+    <string name="per_app_profiles_save">Save</string>
+    <string name="per_app_profiles_delete">Delete</string>
+    <string name="per_app_profiles_cancel">Cancel</string>
+
+    <!-- Custom fork: Dialect-safe autocorrect & fast undo learner -->
+    <string name="custom_autocorrect_mode_title">Autocorrect mode</string>
+    <string name="custom_autocorrect_mode_suggest_only">Suggest only</string>
+    <string name="custom_autocorrect_mode_dialect_safe">Dialect-safe (recommended)</string>
+    <string name="custom_autocorrect_mode_standard">Standard</string>
+    <string name="custom_fast_undo_learn_title">Learn from Backspace undo</string>
+    <string name="custom_fast_undo_learn_subtitle">Immediately protect words when you undo an autocorrect, and learn repeated typed words locally (paused in incognito)</string>
+    <string name="custom_fast_learned_reset_title">Clear fast-learned words</string>
+    <string name="custom_fast_learned_count_subtitle">%1$d protected word(s) saved on device — tap to clear</string>
+
+    <!-- Custom fork: In-app UI language picker -->
+    <string name="custom_app_language_title">App language</string>
+    <string name="custom_app_language_subtitle">Change the settings UI language and direction between Arabic, English, or system default</string>
+    <string name="custom_app_language_system">System default</string>
+    <string name="custom_app_language_arabic">العربية</string>
+    <string name="custom_app_language_english">English</string>
 </resources>

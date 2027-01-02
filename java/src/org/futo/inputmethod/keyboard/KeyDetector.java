@@ -18,7 +18,9 @@ package org.futo.inputmethod.keyboard;
 
 import org.futo.inputmethod.latin.settings.Settings;
 import org.futo.inputmethod.latin.settings.SettingsValues;
+import org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEngine;
 
+import java.util.List;
 import java.util.Set;
 
 import javax.annotation.Nullable;
@@ -101,56 +103,19 @@ public class KeyDetector {
         }
         final int touchX = getTouchX(x);
         final int touchY = getTouchY(y);
-
-        float minDistance = Float.POSITIVE_INFINITY;
-        Key primaryKey = null;
-
+        final List<Key> nearestKeys = mKeyboard.getNearestKeys(touchX, touchY);
         final SettingsValues settingsValues = Settings.getInstance().getCurrent();
+        final boolean allowBoosting = settingsValues != null
+                && settingsValues.mUseDictionaryKeyBoosting
+                && settingsValues.mAutoCorrectionEnabledPerTextFieldSettings;
 
-        if(mBoostedCodePoints != null && !mBoostedCodePoints.isEmpty()) {
-            for (final Key key : mKeyboard.getNearestKeys(touchX, touchY)) {
-                if (mBoostedCodePoints.contains(key.getCode())) {
-                    // Using min distance to edge for boosted codepoints,
-                    // versus min distance to center for non boosted ones.
-                    final float distance = key.distanceToEdge(touchX, touchY);
-
-                    if(distance > Math.min(key.getWidth(), key.getHeight()) * 0.5f)
-                        continue;
-
-                    if(distance < minDistance) {
-                        minDistance = distance;
-                        primaryKey = key;
-                    }
-                }
-
-                // If we are on a non-word key (e.g. shift, backspace), disable boosting
-                // (break out of the loop and reset what we found)
-                if(key.isOnKey(touchX, touchY) && !settingsValues.isWordCodePoint(key.getCode())) {
-                    minDistance = Integer.MAX_VALUE;
-                    primaryKey = null;
-                    break;
-                }
-            }
-        }
-
-        for (final Key key: mKeyboard.getNearestKeys(touchX, touchY)) {
-            // An edge key always has its enlarged hitbox to respond to an event that occurred in
-            // the empty area around the key. (@see Key#markAsLeftEdge(KeyboardParams)} etc.)
-            if (!key.isOnKey(touchX, touchY)) {
-                continue;
-            }
-            final float distance = key.distanceToCenter(touchX, touchY);
-            if (distance > minDistance) {
-                continue;
-            }
-            // To take care of hitbox overlaps, we compare key's code here too.
-            if (primaryKey == null || distance < minDistance
-                    || key.getCode() > primaryKey.getCode()) {
-                minDistance = distance;
-                primaryKey = key;
-            }
-        }
-        return primaryKey;
+        return AdaptiveHitboxEngine.detectAdaptiveKey(
+                mKeyboard,
+                touchX,
+                touchY,
+                nearestKeys,
+                allowBoosting
+        );
     }
 
     public void updateBoostedCodePoints(@Nullable Set<Integer> validNextCodePoints) {

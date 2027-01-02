@@ -59,6 +59,7 @@ import org.futo.inputmethod.latin.utils.InputTypeUtils;
 import org.futo.inputmethod.latin.utils.RecapitalizeStatus;
 import org.futo.inputmethod.latin.utils.StatsUtils;
 import org.futo.inputmethod.latin.utils.TextRange;
+import org.futo.inputmethod.custom.autocorrect.FastUndoLearner;
 
 import java.text.BreakIterator;
 import java.util.ArrayDeque;
@@ -252,6 +253,7 @@ public final class InputLogic {
         mRecapitalizeStatus.disable(); // Do not perform recapitalize until the cursor is moved once
         mCurrentlyPressedHardwareKeys.clear();
         mSuggestedWords = SuggestedWords.getEmptyInstance();
+        org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEngine.clear();
 
         synchronized(mLastEvents) {
             mLastEvents.clear();
@@ -323,6 +325,7 @@ public final class InputLogic {
      * Clean up the input logic after input is finished.
      */
     public void finishInput() {
+        org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEngine.clear();
         rememberCommittedEmail();
         resetInput();
         clearRememberedSuggestedWords();
@@ -450,6 +453,7 @@ public final class InputLogic {
         }
 
         final Event event = Event.createSuggestionPickedEvent(suggestionInfo);
+        org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEngine.clear();
         final InputTransaction inputTransaction = new InputTransaction(settingsValues,
                 event, SystemClock.uptimeMillis(), mSpaceState, keyboardShiftState);
         // Manual pick affects the contents of the editor, so we take note of this. It's important
@@ -492,6 +496,7 @@ public final class InputLogic {
         // the risk of calling commitCompletion twice because we don't know how the app will react.
         if (suggestionInfo.isKindOf(SuggestedWordInfo.KIND_APP_DEFINED)) {
             mSuggestedWords = SuggestedWords.getEmptyInstance();
+        org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEngine.clear();
             mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
             inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
             resetComposingState(true /* alsoResetLastComposedWord */);
@@ -733,24 +738,27 @@ public final class InputLogic {
             final SettingsValues settingsValues,
             final boolean wasWordCodePoint
     ) {
-        Set<Integer> boostedCodePoints = null;
-        // Require key boosting setting to be enabled
-        if(settingsValues.mUseDictionaryKeyBoosting
-                // text field must allow autocorrection
+        if (settingsValues.mUseDictionaryKeyBoosting
                 && settingsValues.mAutoCorrectionEnabledPerTextFieldSettings
-                // previous codepoint must have been a word codepoint (i.e. exclude boosting after backspace or symbols)
                 && wasWordCodePoint
-                // accessibility must not be enabled
                 && !AccessibilityUtils.getInstance().isAccessibilityEnabled()
         ) {
-            boostedCodePoints = mSuggest.getValidNextCodePoints(mWordComposer);
+            final Set<Integer> boostedCodePoints = mSuggest.getValidNextCodePoints(mWordComposer);
+            org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEngine.updateSyncContext(
+                    mWordComposer.getTypedWord(),
+                    boostedCodePoints,
+                    settingsValues.mLocale
+            );
+            mImeHelper.updateBoostedCodePoints(boostedCodePoints);
+        } else {
+            org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEngine.clear();
+            mImeHelper.updateBoostedCodePoints(null);
         }
-
-        mImeHelper.updateBoostedCodePoints(boostedCodePoints);
     }
 
     public void onStartBatchInput(final SettingsValues settingsValues,
             final KeyboardSwitcher keyboardSwitcher) {
+        org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEngine.clear();
         mWordBeingCorrectedByCursor = null;
         mInputLogicHandler.onStartBatchInput();
 
@@ -1479,7 +1487,14 @@ public final class InputLogic {
             if (mLastComposedWord.canRevertCommit()
                     && inputTransaction.mSettingsValues.mBackspaceUndoesAutocorrect) {
                 final String lastComposedWord = mLastComposedWord.mTypedWord;
+                final CharSequence committedWord = mLastComposedWord.mCommittedWord;
                 revertCommit(inputTransaction, inputTransaction.mSettingsValues);
+                if (committedWord != null) {
+                    FastUndoLearner.recordUndoCorrection(
+                            mImeHelper.getContext(),
+                            lastComposedWord,
+                            committedWord.toString());
+                }
                 StatsUtils.onRevertAutoCorrect(mImeHelper.getContext(), lastComposedWord);
                 StatsUtils.onWordCommitUserTyped(lastComposedWord, mWordComposer.isBatchMode());
                 // Restart suggestions when backspacing into a reverted word. This is required for
@@ -2693,6 +2708,7 @@ public final class InputLogic {
             final boolean isBatchMode = mWordComposer.isBatchMode();
             commitChosenWord(settingsValues, typedWord,
                     LastComposedWord.COMMIT_TYPE_USER_TYPED_WORD, separatorString, -1);
+            FastUndoLearner.recordCommittedTypedWord(mImeHelper.getContext(), typedWord);
             StatsUtils.onWordCommitUserTyped(typedWord, isBatchMode);
         }
     }
@@ -2751,6 +2767,7 @@ public final class InputLogic {
                         mDictionaryFacilitator, prevWordsContext);
                 StatsUtils.onWordCommitAutoCorrect(stringToCommit, isBatchMode);
             } else {
+                FastUndoLearner.recordCommittedTypedWord(mImeHelper.getContext(), stringToCommit);
                 StatsUtils.onWordCommitUserTyped(stringToCommit, isBatchMode);
             }
         }

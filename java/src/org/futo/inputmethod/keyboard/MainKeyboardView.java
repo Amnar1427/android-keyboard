@@ -474,6 +474,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     @Override
     public void onKeyPressed(@Nonnull final Key key, final boolean withPreview) {
         key.onPressed();
+        onKeyMorphPressed(key);
         invalidateKey(key);
         if (withPreview && !key.getNoKeyPreview()) {
             showKeyPreview(key);
@@ -507,6 +508,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     @Override
     public void onKeyReleased(@Nonnull final Key key, final boolean withAnimation) {
         key.onReleased();
+        onKeyMorphReleased(key);
         invalidateKey(key);
         if (!key.getNoKeyPreview()) {
             if (withAnimation) {

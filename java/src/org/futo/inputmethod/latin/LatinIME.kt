@@ -70,6 +70,20 @@ import org.futo.inputmethod.latin.uix.EmojiTracker.useEmoji
 import org.futo.inputmethod.latin.uix.HiddenKeysSetting
 import org.futo.inputmethod.latin.uix.KeyBordersSetting
 import org.futo.inputmethod.latin.uix.KeyHintsSetting
+import org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEnabledSetting
+import org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEngine
+import org.futo.inputmethod.custom.adaptive.AdaptiveHitboxStrengthSetting
+import org.futo.inputmethod.custom.autocorrect.AutocorrectModeSetting
+import org.futo.inputmethod.custom.autocorrect.AutocorrectPolicy
+import org.futo.inputmethod.custom.autocorrect.FastLearnedWordsJsonSetting
+import org.futo.inputmethod.custom.autocorrect.FastUndoLearnEnabledSetting
+import org.futo.inputmethod.custom.autocorrect.FastUndoLearner
+import org.futo.inputmethod.custom.locale.AppLanguageManager
+import org.futo.inputmethod.custom.motion.KeyMorphingEnabledSetting
+import org.futo.inputmethod.custom.profiles.PerAppProfilesManager
+import org.futo.inputmethod.custom.typography.KeyFontFamilySetting
+import org.futo.inputmethod.custom.typography.KeyFontWeightSetting
+import org.futo.inputmethod.custom.typography.KeyTextSizeScaleSetting
 import org.futo.inputmethod.latin.uix.KeyboardColorScheme
 import org.futo.inputmethod.latin.uix.SUGGESTION_BLACKLIST
 import org.futo.inputmethod.latin.uix.SettingsKey
@@ -192,6 +206,10 @@ open class InputMethodServiceCompose : InputMethodService(), LifecycleOwner, Vie
 
 class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripController,
         DynamicThemeProviderOwner, FoldStateProvider, KeyboardSizeStateProvider {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguageManager.wrapContext(newBase))
+    }
 
     val imeManager = IMEManager(this)
 
@@ -408,6 +426,10 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
         imeManager.onCreate()
         latinIMELegacy.onCreate()
 
+        FastUndoLearner.init(this)
+        AutocorrectPolicy.refreshSettings(this)
+        AdaptiveHitboxEngine.refreshSettings(this)
+
         scheduleUpdateCheckingJob(this)
         launchJob { uixManager.showUpdateNoticeIfNeeded() }
 
@@ -424,39 +446,78 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
         }
 
         launchJob {
-            combine(
-                getSettingFlow(HiddenKeysSetting),
-                getSettingFlow(KeyBordersSetting),
-                getSettingFlow(KeyHintsSetting)
-            ) { a, b, c -> Triple(a, b, c) }.collect {
-                    drawableProvider?.let { provider ->
-                        if(provider is BasicThemeProvider) {
-                            activeThemeOption?.obtainColors?.let { f ->
-                                updateDrawableProvider(f(this@LatinIME))
-                                invalidateKeyboard()
-                            }
+            combine<Any, Unit>(
+                listOf(
+                    getSettingFlow(HiddenKeysSetting),
+                    getSettingFlow(KeyBordersSetting),
+                    getSettingFlow(KeyHintsSetting),
+                    getSettingFlow(KeyMorphingEnabledSetting),
+                    getSettingFlow(KeyFontFamilySetting),
+                    getSettingFlow(KeyTextSizeScaleSetting),
+                    getSettingFlow(KeyFontWeightSetting)
+                )
+            ) { _ -> Unit }.collect {
+                drawableProvider?.let { provider ->
+                    if (provider is BasicThemeProvider) {
+                        activeThemeOption?.obtainColors?.let { f ->
+                            updateDrawableProvider(f(this@LatinIME))
+                            invalidateKeyboard()
                         }
                     }
                 }
+            }
         }
 
         launchJob {
-            val onNewSubtype: suspend (String) -> Unit = {
-                val activeSubtype = it.ifEmpty {
+            combine(
+                getSettingFlow(AdaptiveHitboxEnabledSetting),
+                getSettingFlow(AdaptiveHitboxStrengthSetting)
+            ) { _, _ -> Unit }.collect {
+                AdaptiveHitboxEngine.refreshSettings(this@LatinIME)
+            }
+        }
+
+        launchJob {
+            getSettingFlow(AutocorrectModeSetting).collect {
+                AutocorrectPolicy.refreshSettings(this@LatinIME)
+            }
+        }
+
+        launchJob {
+            combine(
+                getSettingFlow(FastUndoLearnEnabledSetting),
+                getSettingFlow(FastLearnedWordsJsonSetting)
+            ) { _, _ -> Unit }.collect {
+                FastUndoLearner.refreshSettings(this@LatinIME)
+            }
+        }
+
+        launchJob {
+            val onNewSubtype: suspend (String, Boolean) -> Unit = { raw, fromUserFlow ->
+                val activeSubtype = raw.ifEmpty {
                     getSettingBlocking(SubtypesSetting).firstOrNull()
                 }
 
-                if(activeSubtype != null && activeSubtype != currentSubtype) {
-                    withContext(Dispatchers.Main) {
-                        changeSubtype(activeSubtype)
+                if (activeSubtype != null) {
+                    if (fromUserFlow) {
+                        PerAppProfilesManager.recordManualLanguageChoice(
+                            this@LatinIME,
+                            activeSubtype,
+                            lifecycleScope
+                        )
+                    }
+                    if (activeSubtype != currentSubtype) {
+                        withContext(Dispatchers.Main) {
+                            changeSubtype(activeSubtype)
+                        }
                     }
                 }
             }
 
-            onNewSubtype(getSetting(ActiveSubtype))
+            onNewSubtype(Subtypes.subtypeToString(Subtypes.getActiveSubtype(this@LatinIME)), false)
 
-            dataStore.data.collect {
-                onNewSubtype(it[ActiveSubtype.key] ?: ActiveSubtype.default)
+            getSettingFlow(ActiveSubtype).collect {
+                onNewSubtype(it, true)
             }
         }
 
@@ -495,6 +556,10 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
 
             if (differs) {
                 invalidateKeyboard(refreshSettings = true)
+            }
+
+            if (oldSettings.mIsNumberRowEnabled != newSettings.mIsNumberRowEnabled) {
+                onSizeUpdated()
             }
         }
     }
@@ -617,8 +682,13 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
         return latinIMELegacy.setCandidatesView(view)
     }
 
+    private var pendingProfileApply: Boolean = false
+
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        if (PerAppProfilesManager.onAppFocusChanged(this, attribute?.packageName, lifecycleScope)) {
+            pendingProfileApply = true
+        }
         latinIMELegacy.onStartInput(attribute, restarting)
         uixManager.inputStarted(attribute)
         //imeManager.onStartInput() // TODO: Is this call needed or not?
@@ -626,6 +696,16 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        val profileChanged = PerAppProfilesManager.onAppFocusChanged(this, info?.packageName, lifecycleScope) || pendingProfileApply
+        pendingProfileApply = false
+        if (profileChanged) {
+            latinIMELegacy.loadSettings()
+            val effectiveSubtype = Subtypes.subtypeToString(Subtypes.getActiveSubtype(this))
+            if (effectiveSubtype != currentSubtype) {
+                changeSubtype(effectiveSubtype)
+            }
+            onSizeUpdated()
+        }
         onSizeMaybeUpdated()
         imeManager.onStartInput()
         latinIMELegacy.onStartInputView(info, restarting)
@@ -643,6 +723,7 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
 
     override fun onFinishInput() {
         super.onFinishInput()
+        PerAppProfilesManager.onFinishInput()
         latinIMELegacy.onFinishInput()
         uixManager.onInputFinishing()
     }
