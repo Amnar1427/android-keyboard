@@ -858,9 +858,9 @@ Default is %1$s</string>
     <string name="custom_autocorrect_mode_desc_suggest_only">Never auto-replaces words; shows tappable suggestions only.</string>
     <string name="custom_autocorrect_mode_desc_dialect_safe">Protects common Arabic colloquial/MSA words and learned words while keeping passive typo &amp; spelling chips.</string>
     <string name="custom_autocorrect_mode_desc_standard">Standard autocorrect behavior; still protects words you reverted with Backspace.</string>
-    <string name="custom_adaptive_hitbox_desc_subtle">13% edge zone (74% center protected) — minimal intervention, best for precise typing or rare names.</string>
-    <string name="custom_adaptive_hitbox_desc_balanced">18% edge zone (64% center protected) — balanced for everyday mixed typing.</string>
-    <string name="custom_adaptive_hitbox_desc_strong">22% edge zone (56% center protected) — aggressive edge help for fast or one-handed typing.</string>
+    <string name="custom_adaptive_hitbox_desc_subtle" formatted="false">13% edge zone (74% center protected) — minimal intervention, best for precise typing or rare names.</string>
+    <string name="custom_adaptive_hitbox_desc_balanced" formatted="false">18% edge zone (64% center protected) — balanced for everyday mixed typing.</string>
+    <string name="custom_adaptive_hitbox_desc_strong" formatted="false">22% edge zone (56% center protected) — aggressive edge help for fast or one-handed typing.</string>
     <string name="custom_fast_learned_reset_confirm_title">Clear fast-learned words?</string>
     <string name="custom_fast_learned_reset_confirm_body">This will permanently remove %1$d protected word(s) saved locally on this device.</string>
     <string name="custom_fast_learned_reset_confirm_action">Clear all</string>
@@ -879,7 +879,7 @@ Default is %1$s</string>
     <string name="custom_guide_open_setting">Open setting</string>
     <string name="custom_guide_open_actions">Open Actions</string>
     <string name="custom_guide_bottom_row_title">Bottom Row Builder vs. Actions Toolbar</string>
-    <string name="custom_guide_bottom_row_body">Bottom Row Builder adds up to 6 permanent keys beside Spacebar (always visible while typing, e.g. Language &amp; Emoji). Actions controls the top bar above the keys for extra tools (Clipboard, Cursor Touchpad, Incognito, Resize) that share space with word suggestions.</string>
+    <string name="custom_guide_bottom_row_body">Bottom Row Builder adds up to 6 permanent keys beside Spacebar (always visible while typing, e.g. Language &amp; Emoji), with drag-and-drop reordering and a live LTR preview. Actions controls the top bar above the keys for extra tools (Clipboard, Cursor Touchpad, Incognito, Resize) that share space with word suggestions.</string>
     <string name="custom_guide_spacebar_title">Spacebar Long-Press Quick Popup</string>
     <string name="custom_guide_spacebar_body">Hold Spacebar (at standard 1x key hold speed) to open recent emojis, recent clipboard clips, quick tools, or switch instantly to the next language without any picker dialog. Item count is configurable.</string>
     <string name="custom_guide_profiles_title">Per-App Profiles</string>
@@ -887,12 +887,23 @@ Default is %1$s</string>
     <string name="custom_guide_autocorrect_title">Dialect-Safe Autocorrect &amp; Undo Learner</string>
     <string name="custom_guide_autocorrect_body">Choose Suggest only, Dialect-safe (protects common Gulf/Saudi colloquial &amp; MSA words with optional spelling chips), or Standard. Pressing Backspace to undo an autocorrect immediately protects your word (up to 500 local words, paused in Incognito).</string>
     <string name="custom_guide_hitbox_title">Adaptive Hitboxes</string>
-    <string name="custom_guide_hitbox_body">Gently widens the touch edge of likely next letters (Arabic &amp; English) while protecting key centers. Subtle = 13% edge, Balanced = 18%, Strong = 22%. Automatically disabled in password fields and non-letter keys.</string>
+    <string name="custom_guide_hitbox_body" formatted="false">Gently widens the touch edge of likely next letters (Arabic &amp; English) while protecting key centers. Subtle = 13% edge, Balanced = 18%, Strong = 22%. Automatically disabled in password fields and non-letter keys.</string>
     <string name="custom_guide_appearance_title">Key Typography, Spacing &amp; Press Animation</string>
-    <string name="custom_guide_appearance_body">Independently adjust horizontal/vertical key gaps, key font (6 styles), text size (80%–130%), font weight, sliding preview line, and an optional key press morph animation (off by default).</string>
+    <string name="custom_guide_appearance_body" formatted="false">Independently adjust horizontal/vertical key gaps, key font (6 styles), text size (80%–130%), font weight, sliding preview line, and an optional key press morph animation (off by default).</string>
     <string name="custom_guide_privacy_tools_title">Incognito Mode &amp; Cursor Touchpad</string>
     <string name="custom_guide_privacy_tools_body">Toggle Incognito Mode quickly from the toolbar to pause learning and clipboard capture, or open the 2D circular Cursor Touchpad to move the caret accurately in any text field.</string>
     <string name="custom_guide_app_lang_title">In-App Language Switcher</string>
     <string name="custom_guide_app_lang_body">Switch the settings interface between Arabic, English, or System default independently of your typing keyboard languages. Supported natively by Android 13+ App Languages.</string>
     <string name="custom_guide_offline_privacy_summary">Offline &amp; Privacy: This build contains no INTERNET permission and no QUERY_ALL_PACKAGES permission. All learning, profiles, and settings remain strictly on your device.</string>
+
+    <!-- Custom fork: Smart OTP Chip, Drag & Drop handle, and Backup guide -->
+    <string name="custom_smart_otp_title">Smart OTP quick-paste chip</string>
+    <string name="custom_smart_otp_subtitle">Detect copied verification codes (Arabic or English) and show a one-tap paste chip for 2 minutes (paused in Incognito)</string>
+    <string name="custom_smart_otp_chip_label">OTP · %1$s</string>
+    <string name="custom_smart_otp_chip_a11y">Paste verification code %1$s</string>
+    <string name="bottom_row_drag_handle">Drag to reorder</string>
+    <string name="custom_guide_otp_backup_title">Smart OTP Chip &amp; Full Backup/Restore</string>
+    <string name="custom_guide_otp_backup_body">Copied verification codes (English or Arabic SMS, including Arabic-Indic digits) appear as a highlighted one-tap paste chip for 2 minutes and auto-dismiss after use or in Incognito. Export/Import Backup now preserves all custom settings, profiles, learned words, bottom row, and app language.</string>
+    <string name="custom_guide_open_backup">Open Backup</string>
+    <string name="custom_guide_open_clipboard">Open Clipboard</string>
 </resources>

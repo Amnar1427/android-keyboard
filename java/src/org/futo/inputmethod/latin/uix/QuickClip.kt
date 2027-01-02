@@ -41,12 +41,16 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.futo.inputmethod.accessibility.AccessibilityUtils
+import org.futo.inputmethod.custom.clipboard.SmartOtpChipEnabledSetting
+import org.futo.inputmethod.custom.clipboard.SmartOtpDetector
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.common.Constants
+import org.futo.inputmethod.latin.uix.actions.IncognitoModeState
 import org.futo.inputmethod.latin.uix.actions.clipboard.ClipboardQuickClipsEnabled
 import org.futo.inputmethod.latin.uix.theme.Typography
 
 enum class QuickClipKind {
+    OtpCode,
     FullString,
     NumericCode,
     EmailAddress,
@@ -56,6 +60,7 @@ enum class QuickClipKind {
 @get:DrawableRes
 val QuickClipKind.icon: Int get() =
     when(this) {
+        QuickClipKind.OtpCode -> R.drawable.hash
         QuickClipKind.FullString -> R.drawable.clipboard
         QuickClipKind.NumericCode -> R.drawable.hash
         QuickClipKind.EmailAddress -> R.drawable.at_sign
@@ -65,6 +70,7 @@ val QuickClipKind.icon: Int get() =
 @get:StringRes
 val QuickClipKind.accessibilityDescription: Int get() =
     when(this) {
+        QuickClipKind.OtpCode -> R.string.custom_smart_otp_chip_a11y
         QuickClipKind.FullString -> R.string.quick_clip_full_string
         QuickClipKind.NumericCode -> R.string.quick_clip_numeric_code
         QuickClipKind.EmailAddress -> R.string.quick_clip_email_address
@@ -106,7 +112,24 @@ fun QuickClipState?.filterIfDismissed(): QuickClipState? = when {
 }
 
 @Composable
-private fun QuickClipPill(icon: Painter, contentDescription: String, text: String?, uri: Uri?, onActivate: () -> Unit) {
+private fun QuickClipPill(
+    icon: Painter,
+    contentDescription: String,
+    text: String?,
+    uri: Uri?,
+    highlighted: Boolean = false,
+    onActivate: () -> Unit
+) {
+    val containerColor = if (highlighted) {
+        LocalKeyboardScheme.current.primaryContainer
+    } else {
+        LocalKeyboardScheme.current.keyboardContainer
+    }
+    val contentColor = if (highlighted) {
+        LocalKeyboardScheme.current.onPrimaryContainer
+    } else {
+        LocalKeyboardScheme.current.onKeyboardContainer
+    }
     Box(Modifier.fillMaxHeight().clickable {
         onActivate()
     }.padding(4.dp).clearAndSetSemantics {
@@ -115,10 +138,10 @@ private fun QuickClipPill(icon: Painter, contentDescription: String, text: Strin
         this.onClick(action = { onActivate(); true })
     }) {
         Surface(
-            color = LocalKeyboardScheme.current.keyboardContainer,
+            color = containerColor,
             shape = RoundedCornerShape(8.dp)
         ) {
-            CompositionLocalProvider(LocalContentColor provides LocalKeyboardScheme.current.onKeyboardContainer) {
+            CompositionLocalProvider(LocalContentColor provides contentColor) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = CenterVertically,
@@ -185,6 +208,7 @@ fun RowScope.QuickClipView(state: QuickClipState, dismiss: () -> Unit) {
                     },
                     text = it.text.let { txt ->
                         when(it.kind) {
+                            QuickClipKind.OtpCode -> stringResource(R.string.custom_smart_otp_chip_label, txt)
                             QuickClipKind.FullString -> if (txt.length > 12) txt.take(10) + "..." else txt
                             QuickClipKind.NumericCode -> txt
                             QuickClipKind.EmailAddress -> txt
@@ -206,7 +230,8 @@ fun RowScope.QuickClipView(state: QuickClipState, dismiss: () -> Unit) {
                             it
                         }
                     },
-                    uri = null
+                    uri = null,
+                    highlighted = it.kind == QuickClipKind.OtpCode
                 ) {
                     manager!!.performHapticAndAudioFeedback(Constants.CODE_TAB, view)
                     manager!!.typeText(it.text)
@@ -227,7 +252,13 @@ object QuickClip {
         timeOfDismissal = System.currentTimeMillis()
     }
 
-    private fun getStateForItem(validUntil: Long, mimeTypes: List<String>, item: ClipData.Item, isSensitive: Boolean): QuickClipState? {
+    private fun getStateForItem(
+        validUntil: Long,
+        mimeTypes: List<String>,
+        item: ClipData.Item,
+        isSensitive: Boolean,
+        smartOtpEnabled: Boolean
+    ): QuickClipState? {
         val texts = mutableListOf<QuickClipItem>()
         val currTexts = mutableSetOf<String>()
 
@@ -249,6 +280,14 @@ object QuickClip {
                 validUntil = validUntil,
                 isSensitive = isSensitive
             )
+        }
+
+        if (smartOtpEnabled && !isSensitive && !text.isNullOrBlank()) {
+            val otp = SmartOtpDetector.extractOtp(text)
+            if (otp != null) {
+                texts.add(QuickClipItem(QuickClipKind.OtpCode, otp, -1))
+                currTexts.add(otp)
+            }
         }
 
         item.text?.toString()?.let { text ->
@@ -286,7 +325,10 @@ object QuickClip {
     private var cachedPreviousState: QuickClipState? = null
     fun getCurrentState(context: Context): QuickClipState? {
         if(Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
+        if(IncognitoModeState.isIncognitoEnabled) return null
         if(context.getSetting(ClipboardQuickClipsEnabled) == false) return null
+
+        val smartOtpEnabled = context.getSetting(SmartOtpChipEnabledSetting) != false
 
         val clipboardManager =
             context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -301,8 +343,9 @@ object QuickClip {
         val firstItem = clip.getItemAt(0)
         if(firstItem == null) return null
 
+        val now = System.currentTimeMillis()
         if(cachedPreviousItem == firstItem) return cachedPreviousState?.let {
-            if(it.validUntil < System.currentTimeMillis()) it else null
+            if(it.validUntil > now) it else null
         }
 
         val description = clip.description
@@ -310,20 +353,23 @@ object QuickClip {
 
         val timestamp = description.timestamp
 
-        // Only display if copied within the last minute
-        val minimumTimeForQuickClip = System.currentTimeMillis() - (60L * 1000L)
-        if(timestamp < minimumTimeForQuickClip || timestamp < timeOfDismissal) return null
-
-        val isSensitive = clip?.description?.extras?.getBoolean(
+        val isSensitive = description.extras?.getBoolean(
             ClipDescription.EXTRA_IS_SENSITIVE, false
         ) == true
 
+        val hasOtp = smartOtpEnabled && !isSensitive && SmartOtpDetector.extractOtp(firstItem.text) != null
+        val ttlMs = if (hasOtp) 120L * 1000L else 60L * 1000L
+
+        // Only display if copied within the TTL window (2 min for OTP, 1 min for normal clips)
+        val minimumTimeForQuickClip = now - ttlMs
+        if(timestamp < minimumTimeForQuickClip || timestamp < timeOfDismissal) return null
+
         return getStateForItem(
-            // Valid for one minute
-            validUntil = System.currentTimeMillis() + (60L * 1000L),
+            validUntil = now + ttlMs,
             item = firstItem,
             mimeTypes = description.mimeTypes,
-            isSensitive = isSensitive
+            isSensitive = isSensitive,
+            smartOtpEnabled = smartOtpEnabled
         ).also {
             cachedPreviousItem = firstItem
             cachedPreviousState = it

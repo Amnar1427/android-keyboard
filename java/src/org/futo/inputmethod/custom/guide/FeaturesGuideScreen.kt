@@ -125,6 +125,15 @@ fun FeaturesGuideScreen(navController: NavHostController) {
             primaryRoute = "languages",
             primaryLabelRes = R.string.custom_guide_open_setting
         ),
+        GuideItem(
+            icon = R.drawable.clipboard,
+            titleRes = R.string.custom_guide_otp_backup_title,
+            bodyRes = R.string.custom_guide_otp_backup_body,
+            primaryRoute = "misc",
+            primaryLabelRes = R.string.custom_guide_open_backup,
+            secondaryRoute = "actions",
+            secondaryLabelRes = R.string.custom_guide_open_clipboard
+        ),
     )
 
     ScrollableList {

@@ -56,13 +56,16 @@ jobs:
             "ndk;28.2.13676358" \
             "cmake;3.22.1"
 
+      - name: Set up Gradle with cache
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Build unstable release APK
         run: |
           export VERSION_CODE=$(git rev-list --first-parent --count HEAD || echo 1000)
           export VERSION_NAME="custom-${GITHUB_SHA::7}"
           echo "Building VERSION_NAME=$VERSION_NAME VERSION_CODE=$VERSION_CODE"
           chmod +x ./gradlew
-          ./gradlew assembleUnstableRelease --stacktrace
+          ./gradlew assembleUnstableRelease --build-cache --stacktrace
 
       - name: Verify APK and no INTERNET permission
         run: |

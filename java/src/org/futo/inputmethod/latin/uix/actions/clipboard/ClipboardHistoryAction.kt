@@ -89,6 +89,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
+import org.futo.inputmethod.custom.clipboard.SmartOtpChipEnabledSetting
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.common.Constants
 import org.futo.inputmethod.latin.uix.Action
@@ -1343,6 +1344,12 @@ val ClipboardHistoryAction = Action(
                 title = R.string.action_clipboard_manager_settings_show_quick_clips,
                 setting = ClipboardQuickClipsEnabled
             ),
+
+            userSettingToggleDataStore(
+                title = R.string.custom_smart_otp_title,
+                subtitle = R.string.custom_smart_otp_subtitle,
+                setting = SmartOtpChipEnabledSetting
+            ).copy(visibilityCheck = { useDataStoreValue(ClipboardQuickClipsEnabled) }),
 
             userSettingToggleDataStore(
                 title = R.string.typing_settings_enable_clipboard_history,

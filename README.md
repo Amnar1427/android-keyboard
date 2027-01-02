@@ -6,11 +6,25 @@
 
 ## Custom Features Added in This Fork
 
-- **Key Spacing** (`Keyboard → Key Spacing`): Independent horizontal (`Auto` or `0–12 dp`) and vertical (`Auto` or `0–16 dp`) key gap sliders with a live test input field.
-- **Bottom Row Builder** (`Keyboard → Bottom Row Builder`): Add up to 6 custom keys freely split left/right of the spacebar (Language switch, Emoji, Smart comma `, / @`, Period `.`, Cursor Touchpad, Incognito Mode, Clipboard, Voice input, Undo, Settings), live proportional preview, smart auto-shrinking (spacebar `>= 22%`), and Spacebar width boost (`0%–40%`).
-- **Spacebar Long-Press Shortcut** (`Keyboard → Long-Press Keys & Spacebar`): Choose between Recent emojis popup, Recent clipboard popup, Quick tools popup, Switch to next language (instant), Move cursor, Switch language (IME picker), or Off—all running at standard `1x` `Long-Press duration` with a configurable item count slider (`3–20` emojis; up to `8` clipboard clips).
-- **Sliding Key Line Toggle** (`Typing → Show sliding key line`): Disables the legacy AOSP sliding rubber-band line from `?123` / `Shift` by default, with a toggle to restore it.
-- **Quick Incognito Mode** (Action Bar / `Edit Actions` / Bottom Row): Highlighted toggle pausing word learning, personal dictionary updates, neural LM training, clipboard capture, and recent-emoji recording (plus Japanese `incognitoMode`).
+### New in `v0.2.0-custom`
+
+- **Smart OTP Quick-Paste Chip** (`Actions → Clipboard → Smart OTP quick-paste chip`): Offline detection for copied English/Arabic verification codes (including Arabic-Indic digits `٠-٩` → `0-9`) with a highlighted one-tap paste chip valid for 2 minutes, auto-dismissing after use and strictly paused in Incognito Mode. Also fixes upstream QuickClip cache expiration.
+- **Full Backup & Restore** (`More → Export / Import configuration`): Backs up and restores all custom settings (including per-app profiles, fast-learned words, custom bottom row, spacing, typography, morph setting, and app language preference mirror) and refreshes in-memory caches immediately upon import.
+- **Drag & Drop Bottom Row Builder** (`Keyboard → Bottom Row Builder`): Reorder assigned keys smoothly by dragging the grip handle (`sh.calvin.reorderable`), with haptic feedback, an always-LTR live physical preview, `44dp` touch targets, reset confirmation dialog, and a clear tip contrasting permanent bottom-row keys vs. the top Actions toolbar.
+- **Per-App Profiles** (`Per-App Profiles`): Per-app default language, number row, incognito mode, and autocorrect mode overrides — zero `QUERY_ALL_PACKAGES` permission, non-destructive two-layer state.
+- **Dialect-Safe Autocorrect & Fast Undo Learner** (`Predictive Text → Auto-correction`): Choose `Suggest only`, `Dialect-safe` (protects Gulf/Saudi colloquial & MSA words with optional spelling chips), or `Standard`. Pressing Backspace to undo an autocorrect immediately protects your word (up to 500 local words, strictly paused in Incognito) with a confirmation dialog before clearing.
+- **Adaptive Hitboxes** (`Predictive Text → Adaptive hitboxes`): Gently biases ambiguous edge taps toward likely next letters (`Arabic` & `English`) with live explanations for `Subtle` (13%), `Balanced` (18%), and `Strong` (22%) while protecting key centers.
+- **In-App Language Switcher + Arabic Translations** (`Languages & Models → App language`): Switch the settings UI between Arabic, English, or System default (native Android 13+ `LocaleManager` / `android:localeConfig`), with 160+ custom Arabic strings.
+- **Key Typography & Optional Press Morph Animation** (`Keyboard → Key Appearance & Spacing`): 6 key fonts, text size slider (`80%–130%`), font weight selector, and an opt-in key press morph animation (**off by default**).
+- **Interactive Features Guide** (`Features Guide` on Home & top of `Help`): Scannable cards explaining every custom feature with direct buttons to open each setting.
+
+### Included from `v0.1.30-custom`
+
+- **Key Spacing** (`Keyboard → Key Appearance & Spacing`): Independent horizontal (`Auto` or `0–12 dp`) and vertical (`Auto` or `0–16 dp`) key gap sliders with a live test input field.
+- **Bottom Row Builder** (`Keyboard → Bottom Row Builder`): Up to 6 custom keys freely split left/right of the spacebar, smart auto-shrinking (spacebar `>= 22%`), and Spacebar width boost (`0%–40%`).
+- **Spacebar Long-Press Shortcut** (`Keyboard → Long-Press Keys & Spacebar`): Recent emojis popup, Recent clipboard popup, Quick tools popup, Switch to next language (instant), Move cursor, Switch language (IME picker), or Off — running at standard `1x` `Long-Press duration` with configurable item count (`3–20` emojis; up to `8` clipboard clips).
+- **Sliding Key Line Toggle** (`Typing → Show sliding key line`): Disables the legacy AOSP sliding line from `?123` / `Shift` by default, with a toggle to restore it.
+- **Quick Incognito Mode** (Action Bar / `Edit Actions` / Bottom Row): Highlighted toggle pausing word learning, personal dictionary updates, neural LM training, clipboard capture, quick-clip OTP detection, and recent-emoji recording.
 - **2D Circular Cursor Touchpad** (Action Bar / `Edit Actions` / Bottom Row): Precision drag + outer-edge joystick repeat with `Shift` (Select), `Ctrl` (Word Jump), Select All, Copy, Cut, Paste, and Backspace.
 
 The goal is to make a good modern keyboard that stays offline and doesn't spy on you. This keyboard is a fork of [LatinIME, The Android Open-Source Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME), with significant changes made to it.

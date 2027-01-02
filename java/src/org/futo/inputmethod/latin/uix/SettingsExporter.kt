@@ -33,6 +33,13 @@ import okio.ByteString.Companion.toByteString
 import okio.buffer
 import okio.sink
 import okio.source
+import org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEngine
+import org.futo.inputmethod.custom.autocorrect.AutocorrectPolicy
+import org.futo.inputmethod.custom.autocorrect.FastUndoLearner
+import org.futo.inputmethod.custom.locale.AppLanguage
+import org.futo.inputmethod.custom.locale.AppLanguageManager
+import org.futo.inputmethod.custom.locale.AppLanguageSetting
+import org.futo.inputmethod.custom.motion.KeyMorphAnimator
 import org.futo.inputmethod.engine.GlobalIMEMessage
 import org.futo.inputmethod.engine.IMEMessage
 import org.futo.inputmethod.engine.general.ChineseIME
@@ -182,6 +189,8 @@ object SettingsExporter {
 
     private const val datastoreFileName = "datastore.preferences_pb"
     private const val sharedPreferencesFileName = "sharedPreferences.json"
+    private const val appLocalePrefsFileName = "appLocalePreferences.json"
+    private const val appLocalePrefsName = "custom_app_locale_prefs"
     private const val clipboardFileName = ClipboardFileName
     private const val personalDictFileName = "userdictionary.json"
 
@@ -212,10 +221,17 @@ object SettingsExporter {
             zipOut.closeEntry()
         }
 
-        // Collect SharedPreferences
+        // Collect SharedPreferences (includes custom spacing, bottom row, and spacebar popup settings)
         getDefaultSharedPreferences(context).let { sharedPrefs ->
             zipOut.putNextEntry(ZipEntry(sharedPreferencesFileName))
             writeSharedPrefs(sharedPrefs, zipOut)
+            zipOut.closeEntry()
+        }
+
+        // Collect per-app UI locale mirror used for pre-Android 13 attachBaseContext
+        context.getSharedPreferences(appLocalePrefsName, Context.MODE_PRIVATE).let { localePrefs ->
+            zipOut.putNextEntry(ZipEntry(appLocalePrefsFileName))
+            writeSharedPrefs(localePrefs, zipOut)
             zipOut.closeEntry()
         }
 
@@ -365,6 +381,13 @@ object SettingsExporter {
                     editor.commit()
                 }
 
+                entry.name == appLocalePrefsFileName -> {
+                    val editor = context.getSharedPreferences(appLocalePrefsName, Context.MODE_PRIVATE).edit()
+                    readSharedPrefs(editor, zipIn)
+                    @SuppressLint("ApplySharedPref")
+                    editor.commit()
+                }
+
                 entry.name == personalDictFileName -> {
                     readPersonalDict(context, zipIn, destructive)
                 }
@@ -458,6 +481,17 @@ object SettingsExporter {
             zipIn.closeEntry()
             entry = zipIn.nextEntry
         }
+
+        // Refresh all custom in-memory caches immediately so restored settings take effect live.
+        FastUndoLearner.refreshSettings(context)
+        AutocorrectPolicy.refreshSettings(context)
+        AdaptiveHitboxEngine.refreshSettings(context)
+        KeyMorphAnimator.refreshSettings(context)
+
+        val restoredTag = context.getSharedPreferences(appLocalePrefsName, Context.MODE_PRIVATE)
+            .getString("tag", null)
+            ?: context.getSettingBlocking(AppLanguageSetting)
+        AppLanguageManager.applyLanguage(context, AppLanguage.fromTag(restoredTag))
 
         GlobalIMEMessage.tryEmit(IMEMessage.ReloadResources)
     }

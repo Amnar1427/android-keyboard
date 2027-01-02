@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix.settings.pages
 
+import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +28,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -34,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +61,7 @@ import org.futo.inputmethod.v2keyboard.MAX_BOTTOM_ROW_CUSTOM_KEYS
 import org.futo.inputmethod.v2keyboard.computeBottomRowWidthFractions
 import org.futo.inputmethod.v2keyboard.parseBottomRowSides
 import org.futo.inputmethod.v2keyboard.serializeBottomRowItems
+import sh.calvin.reorderable.ReorderableColumn
 import kotlin.math.roundToInt
 
 @Composable
@@ -257,27 +261,50 @@ private fun BottomRowLivePreview(
 @Composable
 private fun AssignedKeyRow(
     item: BottomRowItem,
-    index: Int,
-    size: Int,
     isLeft: Boolean,
-    onMoveEarlier: () -> Unit,
-    onMoveLater: () -> Unit,
+    isDragging: Boolean,
+    dragHandleModifier: Modifier,
     onSwapSide: () -> Unit,
     onRemove: () -> Unit,
 ) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 3.dp),
+            .padding(horizontal = 16.dp, vertical = 3.dp)
+            .then(
+                if (isDragging) {
+                    Modifier.border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                } else {
+                    Modifier
+                }
+            ),
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        color = if (isDragging) MaterialTheme.colorScheme.surfaceContainerHigh
+        else MaterialTheme.colorScheme.surfaceContainerLow,
+        shadowElevation = if (isDragging) 4.dp else 0.dp
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Box(
+                modifier = dragHandleModifier.size(44.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.move),
+                    contentDescription = stringResource(R.string.bottom_row_drag_handle),
+                    modifier = Modifier.size(18.dp),
+                    tint = if (isDragging) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Box(
                 modifier = Modifier.size(28.dp),
                 contentAlignment = Alignment.Center
@@ -294,33 +321,6 @@ private fun AssignedKeyRow(
                 overflow = TextOverflow.Ellipsis
             )
 
-            // Keep left/right move arrows aligned with physical LTR keyboard order.
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = onMoveEarlier,
-                        enabled = index > 0,
-                        modifier = Modifier.size(44.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.chevron_left),
-                            contentDescription = stringResource(R.string.bottom_row_move_earlier),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    IconButton(
-                        onClick = onMoveLater,
-                        enabled = index < size - 1,
-                        modifier = Modifier.size(44.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.chevron_right),
-                            contentDescription = stringResource(R.string.bottom_row_move_later),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-            }
             TextButton(
                 onClick = onSwapSide,
                 contentPadding = ButtonDefaults.TextButtonContentPadding,
@@ -388,6 +388,7 @@ fun BottomRowEditorSection() {
         )
 
         // Left of Spacebar
+        val view = LocalView.current
         Text(
             text = stringResource(R.string.bottom_row_left_header, leftItems.size),
             style = Typography.Body.MediumMl,
@@ -403,34 +404,44 @@ fun BottomRowEditorSection() {
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
             )
         } else {
-            leftItems.forEachIndexed { idx, item ->
-                AssignedKeyRow(
-                    item = item,
-                    index = idx,
-                    size = leftItems.size,
-                    isLeft = true,
-                    onMoveEarlier = {
+            ReorderableColumn(
+                list = leftItems,
+                onSettle = { fromIndex, toIndex ->
+                    if (fromIndex != toIndex && fromIndex in leftItems.indices && toIndex in leftItems.indices) {
                         val next = leftItems.toMutableList()
-                        val moved = next.removeAt(idx)
-                        next.add(idx - 1, moved)
+                        val moved = next.removeAt(fromIndex)
+                        next.add(toIndex, moved)
                         saveSides(next, rightItems)
-                    },
-                    onMoveLater = {
-                        val next = leftItems.toMutableList()
-                        val moved = next.removeAt(idx)
-                        next.add(idx + 1, moved)
-                        saveSides(next, rightItems)
-                    },
-                    onSwapSide = {
-                        val newLeft = leftItems.toMutableList().apply { removeAt(idx) }
-                        val newRight = rightItems.toMutableList().apply { add(0, item) }
-                        saveSides(newLeft, newRight)
-                    },
-                    onRemove = {
-                        val newLeft = leftItems.toMutableList().apply { removeAt(idx) }
-                        saveSides(newLeft, rightItems)
                     }
-                )
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { idx, item, isDragging ->
+                key(item.id) {
+                    ReorderableItem {
+                        AssignedKeyRow(
+                            item = item,
+                            isLeft = true,
+                            isDragging = isDragging,
+                            dragHandleModifier = Modifier.draggableHandle(
+                                onDragStarted = {
+                                    view.performHapticFeedback(HapticFeedbackConstants.DRAG_START)
+                                },
+                                onDragStopped = {
+                                    view.performHapticFeedback(HapticFeedbackConstants.GESTURE_END)
+                                }
+                            ),
+                            onSwapSide = {
+                                val newLeft = leftItems.toMutableList().apply { removeAt(idx) }
+                                val newRight = rightItems.toMutableList().apply { add(0, item) }
+                                saveSides(newLeft, newRight)
+                            },
+                            onRemove = {
+                                val newLeft = leftItems.toMutableList().apply { removeAt(idx) }
+                                saveSides(newLeft, rightItems)
+                            }
+                        )
+                    }
+                }
             }
         }
 
@@ -452,34 +463,44 @@ fun BottomRowEditorSection() {
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
             )
         } else {
-            rightItems.forEachIndexed { idx, item ->
-                AssignedKeyRow(
-                    item = item,
-                    index = idx,
-                    size = rightItems.size,
-                    isLeft = false,
-                    onMoveEarlier = {
+            ReorderableColumn(
+                list = rightItems,
+                onSettle = { fromIndex, toIndex ->
+                    if (fromIndex != toIndex && fromIndex in rightItems.indices && toIndex in rightItems.indices) {
                         val next = rightItems.toMutableList()
-                        val moved = next.removeAt(idx)
-                        next.add(idx - 1, moved)
+                        val moved = next.removeAt(fromIndex)
+                        next.add(toIndex, moved)
                         saveSides(leftItems, next)
-                    },
-                    onMoveLater = {
-                        val next = rightItems.toMutableList()
-                        val moved = next.removeAt(idx)
-                        next.add(idx + 1, moved)
-                        saveSides(leftItems, next)
-                    },
-                    onSwapSide = {
-                        val newRight = rightItems.toMutableList().apply { removeAt(idx) }
-                        val newLeft = leftItems.toMutableList().apply { add(item) }
-                        saveSides(newLeft, newRight)
-                    },
-                    onRemove = {
-                        val newRight = rightItems.toMutableList().apply { removeAt(idx) }
-                        saveSides(leftItems, newRight)
                     }
-                )
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { idx, item, isDragging ->
+                key(item.id) {
+                    ReorderableItem {
+                        AssignedKeyRow(
+                            item = item,
+                            isLeft = false,
+                            isDragging = isDragging,
+                            dragHandleModifier = Modifier.draggableHandle(
+                                onDragStarted = {
+                                    view.performHapticFeedback(HapticFeedbackConstants.DRAG_START)
+                                },
+                                onDragStopped = {
+                                    view.performHapticFeedback(HapticFeedbackConstants.GESTURE_END)
+                                }
+                            ),
+                            onSwapSide = {
+                                val newRight = rightItems.toMutableList().apply { removeAt(idx) }
+                                val newLeft = leftItems.toMutableList().apply { add(item) }
+                                saveSides(newLeft, newRight)
+                            },
+                            onRemove = {
+                                val newRight = rightItems.toMutableList().apply { removeAt(idx) }
+                                saveSides(leftItems, newRight)
+                            }
+                        )
+                    }
+                }
             }
         }
 
