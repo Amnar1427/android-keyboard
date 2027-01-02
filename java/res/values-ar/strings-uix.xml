@@ -165,8 +165,8 @@
     <string name="custom_guide_open_actions">فتح الأدوات</string>
     <string name="custom_guide_bottom_row_title">مُصمّم الصف السفلي مقابل شريط الأدوات (Actions)</string>
     <string name="custom_guide_bottom_row_body">مُصمّم الصف السفلي يضيف حتى 6 أزرار ثابتة بجانب المسافة (تبقى ظاهرة أثناء الكتابة مثل اللغة والإيموجي) مع السحب والإفلات لإعادة الترتيب ومعاينة حية مطابقة للواقع. أما Actions فيتحكم في الشريط العلوي للأدوات الإضافية (الحافظة، لوحة المؤشر، الوضع الخفي، تغيير الحجم) التي تتقاسم المساحة مع الاقتراحات.</string>
-    <string name="custom_guide_spacebar_title">اختصار الضغط المطوّل على زر المسافة</string>
-    <string name="custom_guide_spacebar_body">اضغط مطوّلاً على المسافة (بنفس سرعة الضغط المطوّل القياسية 1x) لفتح آخر الإيموجيات أو آخر عناصر الحافظة أو الأدوات السريعة أو التبديل الفوري للغة التالية دون نافذة اختيار، مع إمكانية تحديد عدد العناصر.</string>
+    <string name="custom_guide_spacebar_title">اختصارات الضغط المطوّل على المسافة وEnter</string>
+    <string name="custom_guide_spacebar_body">اضغط مطوّلاً على المسافة (بنفس السرعة القياسية 1x) لآخر الإيموجيات أو الحافظة أو الأدوات السريعة أو التبديل الفوري للغة. كما يمكنك إضافة وحذف وإعادة ترتيب اختصارات الضغط المطوّل على زر Enter (مع بقاء Shift+Enter والتالي/السابق تلقائياً عند الحاجة).</string>
     <string name="custom_guide_profiles_title">ملفات التطبيقات (Per-App Profiles)</string>
     <string name="custom_guide_profiles_body">خصّص اللغة الافتراضية وصف الأرقام والوضع الخفي ووضع التصحيح التلقائي لكل تطبيق على حدة. تعمل بدون صلاحيات إضافية ولا تغيّر إعداداتك العامة.</string>
     <string name="custom_guide_autocorrect_title">التصحيح الآمن للهجات والتعلّم من زر الحذف</string>
@@ -191,4 +191,21 @@
     <string name="custom_guide_otp_backup_body">تظهر أكواد التحقق المنسوخة (من الرسائل العربية أو الإنجليزية وبأرقام عربية أو إنجليزية) كشريحة مميّزة للصق السريع لمدة دقيقتين وتختفي بعد الاستخدام أو في الوضع الخفي. كما يشمل التصدير والاستيراد الآن جميع الإعدادات المخصّصة والملفات والكلمات المحفوظة والصف السفلي ولغة التطبيق.</string>
     <string name="custom_guide_open_backup">فتح النسخ الاحتياطي</string>
     <string name="custom_guide_open_clipboard">فتح الحافظة</string>
+
+    <!-- Customizable Enter key long-press shortcuts -->
+    <string name="custom_enter_shortcuts_section">زر الإدخال (Enter)</string>
+    <string name="custom_enter_shortcuts_title">اختصارات الضغط المطوّل على Enter</string>
+    <string name="custom_enter_shortcuts_subtitle">إضافة أو حذف أو مسح أو إعادة ترتيب الاختصارات التي تظهر عند التعليق على زر Enter</string>
+    <string name="custom_enter_shortcuts_tip">أضف حتى 8 اختصارات لقائمة التعليق على زر Enter واسحب المقبض لإعادة ترتيبها. تبقى أزرار Shift+Enter أو التالي/السابق مضافة تلقائياً عندما يطلبها الحقل.</string>
+    <string name="custom_enter_shortcuts_active_header">الاختصارات الحالية (%1$d)</string>
+    <string name="custom_enter_shortcuts_empty">لا توجد اختصارات مخصّصة. ستظهر فقط الأزرار السياقية (مثل Shift+Enter أو التالي/السابق) عند حاجة الحقل إليها.</string>
+    <string name="custom_enter_shortcuts_preview_none">لا توجد اختصارات مخصّصة — القائمة معطّلة في الحقول العادية</string>
+    <string name="custom_enter_shortcuts_available_header">الأدوات المتاحة للإضافة</string>
+    <string name="custom_enter_shortcuts_max_reached">وصلت للحد الأقصى (%1$d اختصارات). احذف اختصاراً لإضافة غيره.</string>
+    <string name="custom_enter_shortcuts_add">+ إضافة</string>
+    <string name="custom_enter_shortcuts_clear_all">مسح الكل</string>
+    <string name="custom_enter_shortcuts_reset">استعادة الافتراضي</string>
+    <string name="custom_enter_shortcuts_reset_confirm_title">استعادة اختصارات Enter؟</string>
+    <string name="custom_enter_shortcuts_reset_confirm_body">سيتم استرجاع الاختصارات الافتراضية الستة (اللغة، تحرير النص، الحافظة، الإيموجي، تراجع، إعادة).</string>
+    <string name="custom_guide_open_enter_shortcuts">اختصارات Enter</string>
 </resources>

@@ -3,6 +3,7 @@ package org.futo.inputmethod.v2keyboard
 import android.view.inputmethod.EditorInfo
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import org.futo.inputmethod.custom.enter.EnterLongPressManager
 import org.futo.inputmethod.keyboard.KeyboardId
 import org.futo.inputmethod.keyboard.internal.KeyboardIconsSet
 import org.futo.inputmethod.keyboard.internal.KeyboardLayoutKind
@@ -195,19 +196,14 @@ data class EnterKey(
         else
             Constants.CODE_ENTER
 
-        val moreKeys = when {
-            // When IME action is overriding normal enter, show the option for shift+enter
-            hasOptionToMultiLine && !useShiftEnter ->
-                "!text/keyspec_emoji_action_key_shift_enter"
-
-            // Show navigation next/previous if necessary
-            params.mId.navigateNext() || params.mId.navigatePrevious() ->
-                "!text/keyspec_emoji_action_key_navigation"
-
-            // Standard enter key actions
-            else ->
-                "!text/keyspec_emoji_action_key"
-        }.let {
+        val moreKeysSpec = EnterLongPressManager.buildMoreKeysSpec(
+            includeShiftEnter = hasOptionToMultiLine && !useShiftEnter,
+            includeNavigation = !(hasOptionToMultiLine && !useShiftEnter)
+                && (params.mId.navigateNext() || params.mId.navigatePrevious())
+        )
+        val moreKeys = if (moreKeysSpec.isBlank()) {
+            null
+        } else {
             MoreKeysBuilder(
                 code = code,
                 mode = attributes.moreKeyMode!!,
@@ -215,9 +211,10 @@ data class EnterKey(
                 row = row,
                 keyboard = keyboard,
                 params = params
-            ).insertMoreKeys(it).build(false)
+            ).insertMoreKeys(moreKeysSpec).build(false)
         }
 
+        val resolvedSpecs = moreKeys?.specs ?: emptyList()
         return ComputedKeyData(
             label                 = "",
             code                  = code,
@@ -227,10 +224,10 @@ data class EnterKey(
             style                 = KeyVisualStyle.Action,
             anchored              = true,
             showPopup             = false,
-            moreKeys              = moreKeys.specs,
-            longPressEnabled      = true,
+            moreKeys              = resolvedSpecs,
+            longPressEnabled      = resolvedSpecs.isNotEmpty(),
             repeatable            = false,
-            moreKeyFlags          = moreKeys.flags,
+            moreKeyFlags          = moreKeys?.flags ?: 0,
             countsToKeyCoordinate = false,
             hint                  = " ",
             labelFlags            = 0

@@ -36,6 +36,7 @@ import okio.source
 import org.futo.inputmethod.custom.adaptive.AdaptiveHitboxEngine
 import org.futo.inputmethod.custom.autocorrect.AutocorrectPolicy
 import org.futo.inputmethod.custom.autocorrect.FastUndoLearner
+import org.futo.inputmethod.custom.enter.EnterLongPressManager
 import org.futo.inputmethod.custom.locale.AppLanguage
 import org.futo.inputmethod.custom.locale.AppLanguageManager
 import org.futo.inputmethod.custom.locale.AppLanguageSetting
@@ -487,6 +488,7 @@ object SettingsExporter {
         AutocorrectPolicy.refreshSettings(context)
         AdaptiveHitboxEngine.refreshSettings(context)
         KeyMorphAnimator.refreshSettings(context)
+        EnterLongPressManager.refreshSettings(context)
 
         val restoredTag = context.getSharedPreferences(appLocalePrefsName, Context.MODE_PRIVATE)
             .getString("tag", null)

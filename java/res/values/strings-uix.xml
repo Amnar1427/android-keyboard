@@ -880,8 +880,8 @@ Default is %1$s</string>
     <string name="custom_guide_open_actions">Open Actions</string>
     <string name="custom_guide_bottom_row_title">Bottom Row Builder vs. Actions Toolbar</string>
     <string name="custom_guide_bottom_row_body">Bottom Row Builder adds up to 6 permanent keys beside Spacebar (always visible while typing, e.g. Language &amp; Emoji), with drag-and-drop reordering and a live LTR preview. Actions controls the top bar above the keys for extra tools (Clipboard, Cursor Touchpad, Incognito, Resize) that share space with word suggestions.</string>
-    <string name="custom_guide_spacebar_title">Spacebar Long-Press Quick Popup</string>
-    <string name="custom_guide_spacebar_body">Hold Spacebar (at standard 1x key hold speed) to open recent emojis, recent clipboard clips, quick tools, or switch instantly to the next language without any picker dialog. Item count is configurable.</string>
+    <string name="custom_guide_spacebar_title">Spacebar &amp; Enter Long-Press Shortcuts</string>
+    <string name="custom_guide_spacebar_body">Hold Spacebar (at standard 1x speed) for recent emojis, recent clipboard clips, quick tools, or instant next-language switch. You can also customize, reorder, or clear the shortcuts shown when holding Enter (Shift+Enter and Next/Previous stay automatic when needed).</string>
     <string name="custom_guide_profiles_title">Per-App Profiles</string>
     <string name="custom_guide_profiles_body">Set default language, number row, incognito mode, and autocorrect mode for each app individually. Works with zero extra permissions and never overwrites your global settings.</string>
     <string name="custom_guide_autocorrect_title">Dialect-Safe Autocorrect &amp; Undo Learner</string>
@@ -906,4 +906,21 @@ Default is %1$s</string>
     <string name="custom_guide_otp_backup_body">Copied verification codes (English or Arabic SMS, including Arabic-Indic digits) appear as a highlighted one-tap paste chip for 2 minutes and auto-dismiss after use or in Incognito. Export/Import Backup now preserves all custom settings, profiles, learned words, bottom row, and app language.</string>
     <string name="custom_guide_open_backup">Open Backup</string>
     <string name="custom_guide_open_clipboard">Open Clipboard</string>
+
+    <!-- Custom fork: Customizable Enter key long-press shortcuts -->
+    <string name="custom_enter_shortcuts_section">Enter key</string>
+    <string name="custom_enter_shortcuts_title">Enter key long-press shortcuts</string>
+    <string name="custom_enter_shortcuts_subtitle">Add, remove, clear, or drag-reorder actions shown when holding Enter</string>
+    <string name="custom_enter_shortcuts_tip">Add up to 8 shortcuts to the Enter long-press menu and drag the handle to reorder. Contextual Shift+Enter or Next/Previous keys are still added automatically when an app requires them.</string>
+    <string name="custom_enter_shortcuts_active_header">Active shortcuts (%1$d)</string>
+    <string name="custom_enter_shortcuts_empty">No custom shortcuts configured. Only contextual keys (like Shift+Enter or Next/Previous) will appear when required by the text field.</string>
+    <string name="custom_enter_shortcuts_preview_none">No custom shortcuts — long-press popup disabled for plain fields</string>
+    <string name="custom_enter_shortcuts_available_header">Available actions to add</string>
+    <string name="custom_enter_shortcuts_max_reached">Maximum of %1$d shortcuts reached. Remove one to add another.</string>
+    <string name="custom_enter_shortcuts_add">+ Add</string>
+    <string name="custom_enter_shortcuts_clear_all">Clear all</string>
+    <string name="custom_enter_shortcuts_reset">Reset default</string>
+    <string name="custom_enter_shortcuts_reset_confirm_title">Reset Enter shortcuts?</string>
+    <string name="custom_enter_shortcuts_reset_confirm_body">Restore the default 6 shortcuts on Enter long-press (Language, Text Edit, Clipboard, Emoji, Undo, Redo).</string>
+    <string name="custom_guide_open_enter_shortcuts">Enter shortcuts</string>
 </resources>

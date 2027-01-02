@@ -81,7 +81,9 @@ fun FeaturesGuideScreen(navController: NavHostController) {
             titleRes = R.string.custom_guide_spacebar_title,
             bodyRes = R.string.custom_guide_spacebar_body,
             primaryRoute = "longPress",
-            primaryLabelRes = R.string.custom_guide_open_setting
+            primaryLabelRes = R.string.custom_guide_open_setting,
+            secondaryRoute = "enterKeyShortcuts",
+            secondaryLabelRes = R.string.custom_guide_open_enter_shortcuts
         ),
         GuideItem(
             icon = R.drawable.keyboard_gear,

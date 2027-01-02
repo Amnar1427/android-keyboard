@@ -8,6 +8,7 @@
 
 ### New in `v0.2.0-custom`
 
+- **Customizable Enter Key Long-Press Shortcuts** (`Keyboard → Long-Press Keys → Enter key long-press shortcuts`): Add, remove, clear all, or drag-and-drop reorder up to 8 shortcuts shown when holding the Enter key (with live LTR grid preview and reset confirmation). Contextual `Shift+Enter` and `Previous/Next` keys remain automatic when required by the text field.
 - **Smart OTP Quick-Paste Chip** (`Actions → Clipboard → Smart OTP quick-paste chip`): Offline detection for copied English/Arabic verification codes (including Arabic-Indic digits `٠-٩` → `0-9`) with a highlighted one-tap paste chip valid for 2 minutes, auto-dismissing after use and strictly paused in Incognito Mode. Also fixes upstream QuickClip cache expiration.
 - **Full Backup & Restore** (`More → Export / Import configuration`): Backs up and restores all custom settings (including per-app profiles, fast-learned words, custom bottom row, spacing, typography, morph setting, and app language preference mirror) and refreshes in-memory caches immediately upon import.
 - **Drag & Drop Bottom Row Builder** (`Keyboard → Bottom Row Builder`): Reorder assigned keys smoothly by dragging the grip handle (`sh.calvin.reorderable`), with haptic feedback, an always-LTR live physical preview, `44dp` touch targets, reset confirmation dialog, and a clear tip contrasting permanent bottom-row keys vs. the top Actions toolbar.

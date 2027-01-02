@@ -1,11 +1,15 @@
 package org.futo.inputmethod.v2keyboard
 
+import org.futo.inputmethod.custom.enter.EnterLongPressManager
 import org.futo.inputmethod.keyboard.internal.isAlphabet
 import org.futo.inputmethod.latin.common.Constants
 
 fun getDefaultMoreKeysForKey(code: Int, relevantSpecShortcut: List<String>?): String {
     if(code == Constants.CODE_ENTER) {
-        return "!text/keyspec_emoji_action_key"
+        return EnterLongPressManager.buildMoreKeysSpec(
+            includeShiftEnter = false,
+            includeNavigation = false
+        )
     } else if (relevantSpecShortcut != null) {
         return relevantSpecShortcut.subList(1, relevantSpecShortcut.size).joinToString(",")
     } else {

@@ -676,6 +676,18 @@ val LongPressMenu = UserSettingsMenu(
             )
         },
 
+        userSettingDecorationOnly {
+            ScreenTitle(stringResource(R.string.custom_enter_shortcuts_section))
+        },
+
+        userSettingNavigationItem(
+            title = R.string.custom_enter_shortcuts_title,
+            subtitle = R.string.custom_enter_shortcuts_subtitle,
+            style = NavigationItemStyle.Misc,
+            navigateTo = "enterKeyShortcuts",
+            icon = R.drawable.keyboard
+        ),
+
         // TODO: Might not work well for showing up in search
         UserSetting(name = R.string.morekey_settings_layout) {
             val context = LocalContext.current

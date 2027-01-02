@@ -71,6 +71,8 @@ import org.futo.inputmethod.latin.uix.settings.pages.themes.CustomThemeDialog
 import org.futo.inputmethod.latin.uix.settings.pages.themes.CustomThemeScreen
 import org.futo.inputmethod.latin.uix.settings.pages.themes.DeleteCustomThemeDialog
 import org.futo.inputmethod.latin.uix.settings.pages.themes.ThemeScreen
+import org.futo.inputmethod.custom.enter.EnterLongPressEditorScreen
+import org.futo.inputmethod.custom.enter.EnterLongPressMenuLite
 import org.futo.inputmethod.custom.guide.FeaturesGuideMenuLite
 import org.futo.inputmethod.custom.guide.FeaturesGuideScreen
 import org.futo.inputmethod.custom.profiles.PerAppProfilesMenuLite
@@ -102,6 +104,7 @@ object Route {
 
 val SettingsMenus = listOf(
     HomeScreenLite,
+    EnterLongPressMenuLite,
     FeaturesGuideMenuLite,
     PerAppProfilesMenuLite,
     LanguageSettingsLite,
@@ -168,6 +171,7 @@ fun SettingsNavigator(
                 dialog<Route.Info> { InfoDialog(it.title, it.body, nav) }
             }
             composable("home") { HomeScreen(navController) }
+            composable("enterKeyShortcuts") { EnterLongPressEditorScreen(navController) }
             composable("featuresGuide") { FeaturesGuideScreen(navController) }
             composable("perAppProfiles") { PerAppProfilesScreen(navController) }
             composable("search") { SearchScreen(navController) }

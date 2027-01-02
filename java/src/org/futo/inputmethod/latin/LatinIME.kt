@@ -78,6 +78,8 @@ import org.futo.inputmethod.custom.autocorrect.AutocorrectPolicy
 import org.futo.inputmethod.custom.autocorrect.FastLearnedWordsJsonSetting
 import org.futo.inputmethod.custom.autocorrect.FastUndoLearnEnabledSetting
 import org.futo.inputmethod.custom.autocorrect.FastUndoLearner
+import org.futo.inputmethod.custom.enter.EnterLongPressActionsSetting
+import org.futo.inputmethod.custom.enter.EnterLongPressManager
 import org.futo.inputmethod.custom.locale.AppLanguageManager
 import org.futo.inputmethod.custom.motion.KeyMorphAnimator
 import org.futo.inputmethod.custom.motion.KeyMorphingEnabledSetting
@@ -431,6 +433,7 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
         AutocorrectPolicy.refreshSettings(this)
         AdaptiveHitboxEngine.refreshSettings(this)
         KeyMorphAnimator.refreshSettings(this)
+        EnterLongPressManager.refreshSettings(this)
 
         scheduleUpdateCheckingJob(this)
         launchJob { uixManager.showUpdateNoticeIfNeeded() }
@@ -483,6 +486,13 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
         launchJob {
             getSettingFlow(AutocorrectModeSetting).collect {
                 AutocorrectPolicy.refreshSettings(this@LatinIME)
+            }
+        }
+
+        launchJob {
+            getSettingFlow(EnterLongPressActionsSetting).collect {
+                EnterLongPressManager.refreshSettings(this@LatinIME)
+                invalidateKeyboard(refreshSettings = true)
             }
         }
 
